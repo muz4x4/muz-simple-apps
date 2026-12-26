@@ -72,3 +72,7 @@ Servers set up before the game's version 1.19.0 keep working, but the game can't
 4. **Forgot your password?** Only a scrambled form is kept, so it can't be looked up. In Cloudflare, delete the `muz-4x4-race` Worker and set it up again.
 5. **Password in the game:** the game doesn't keep it. Each of your devices gets its own key instead. Changing the password on the server's page cancels them all.
 6. **To remove everything,** delete the `muz-4x4-race` Worker in Cloudflare and the `muz-4x4-race` repository in your GitHub.
+
+## For anyone changing this code
+
+This folder is also where the game owner's own server is built from. Merging a change here to `main` updates that server within a few minutes. Servers that other people set up are separate copies, which they update with the steps above.
