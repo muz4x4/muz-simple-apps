@@ -44,7 +44,7 @@ An app belongs here if it is small and holds nothing important. Anything that st
 - Keep the Content Security Policy on the poker trainer and the 4x4 game.
 - Never clear or rename saved settings you did not create. Keys in use: `btcboard-v3-settings`, `bassFretboard.v4`, `holdem-trainer-settings`, `muz-4x4-settings`, `muz-4x4-scenes`, `muz-4x4-meta`, `muz-4x4-race`, `muz-4x4-best`.
 - Do not rename pages or the repo without asking Muz. It breaks Home Screen icons.
-- This repo is public. No API keys or personal details.
+- This repo is public. No API keys, personal details or people's names, in pages, code, help, commits or pull requests. Made-up players and "Muz" are fine.
 
 ## Working with Muz
 - Australian English. Short, direct answers with numbered points.
