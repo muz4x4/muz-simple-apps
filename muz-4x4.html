@@ -236,6 +236,10 @@
   #cfB p{margin:8px 0;max-width:62ch}
   .note{font-size:13px;color:#b5b4ae;margin-top:14px;max-width:62ch}
   #rotate{display:none;position:absolute;inset:0;z-index:9;background:#171a1c;place-items:center;text-align:center;font-size:20px;padding:30px}
+  #busy{position:fixed;inset:0;z-index:20;display:grid;place-items:center}#busy[hidden]{display:none}#busy.quiet{opacity:0}
+  #busy div{display:flex;align-items:center;gap:12px;max-width:80vw;padding:14px 20px;border-radius:14px;background:#0d0f10;border:1px solid var(--amber);box-shadow:0 6px 24px rgba(0,0,0,.6);font-size:17px;font-weight:700}
+  #busy i{flex:none;width:24px;height:24px;border-radius:50%;border:3px solid #474b4d;border-top-color:var(--amber);animation:turn .8s linear infinite;will-change:transform}@keyframes turn{to{transform:rotate(1turn)}}
+  button:active{filter:brightness(1.3)}
   @media (max-width:740px){#stopBtn{left:calc(212px + var(--sl))}}
   @media (orientation:portrait) and (max-width:600px){#rotate{display:grid}}
   @media (max-height:560px){
@@ -255,6 +259,8 @@
 </head>
 <body>
 <canvas id="view"></canvas>
+<div id="busy" role="status"><div><i></i><span id="busyT">Loading the game…</span></div></div>
+<script>const noStart = () => { busyT.textContent = 'The game could not start. Close it and open it again.'; }; addEventListener('error', noStart, true);</script>
 <div id="hud" hidden>
   <div id="dash" class="panel">
     <div class="big"><span id="spd">0</span><span>km/h</span><span id="gearTxt">P</span></div>
@@ -338,7 +344,7 @@
 </div>
 
 <div id="menu" class="sheet"><div class="inner">
-  <div class="head"><h1>Muz 4x4</h1><button id="updBtn"></button></div>
+  <div class="head"><h1>Muz 4x4</h1><button id="updBtn">Checking version…</button></div>
   <p class="sub" id="intro"></p>
   <div class="grid cars" id="cars"></div>
   <div class="grid four" id="terrains"></div>
@@ -526,7 +532,26 @@
 
 <script type="module">
 import * as THREE from './vendor/three/three.module.min.js';
-const VERSION = '1.46.0';
+const VERSION = '1.47.0';
+const $ = id => document.getElementById(id);
+
+/* ---------- Showing that a tap is being worked on ---------- */
+// Resolves once the screen has been redrawn. A hidden page isn't redrawn, so then it goes on after a moment.
+const painted = () => new Promise(go => { const t = setTimeout(go, 250); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); go(); })); });
+// Work that freezes the page goes through here: it says what is happening first, and holds off taps until the result is on screen.
+// Jobs run one at a time, in order. A job that has always been quicker than a quarter of a second on this device shows no message, as it would only flicker.
+const took = {}; let jobs = 0, lastJob = Promise.resolve();
+function work(text, job) {
+  jobs++; const run = lastJob.then(async () => {
+    $('busy').hidden = false; $('busyT').textContent = text; $('busy').classList.toggle('quiet', took[text] < 250); await painted(); const t = performance.now();
+    try { return await job(); } finally { await painted(); await painted(); took[text] = Math.max(took[text] || 0, performance.now() - t); if (!--jobs) $('busy').hidden = true; }
+  });
+  lastJob = run.catch(() => {}); return run;
+}
+document.addEventListener('click', e => { if (jobs) { e.preventDefault(); e.stopPropagation(); } }, true);   // a keyboard can press a button that the message covers
+document.addEventListener('touchstart', () => {}, { passive: true });   // iPhones and iPads only light up a pressed button (:active) when the page listens for touches
+const updLabel = (t, ready) => { $('updBtn').textContent = t || `Version ${VERSION}. Check for update`; $('updBtn').classList.toggle('ready', !!ready); }, checking = () => updLabel(`Version ${VERSION}. Checking for update…`); checking();
+await painted();   // so that Loading is on screen before the long work starts
 
 /* ---------- The cars. Change these to match the real ones. ---------- */
 // Tyre sizes, in inches across. free: the biggest that fits with no lift. per: how much bigger each inch of lift allows. named: sizes the car really comes with
@@ -699,7 +724,6 @@ const touch = () => { meta.changed = Date.now(); store.write(META_KEY, meta); };
 let scenes = store.read(SCENES_KEY); if (scenes !== null && !Array.isArray(scenes)) { store.bad = true; locked[SCENES_KEY] = 1; } if (!Array.isArray(scenes)) scenes = [];
 
 /* ---------- Helpers ---------- */
-const $ = id => document.getElementById(id);
 const lerp = (a, b, t) => a + (b - a) * t;
 const sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const damp = (a, b, rate, dt) => lerp(a, b, 1 - Math.exp(-rate * dt));
@@ -6272,7 +6296,7 @@ function raceJoin(how) { askTilt(); keepMine(); RACE.tries = 0; RACE.msg = 'Conn
 function raceHear(d) {
   if (d.k === 'you') {
     const first = !RACE.joined; RACE.joined = true; RACE.tries = 0; RACE.n = d.n; RACE.host = d.host; RACE.off = d.now - performance.now(); RACE.rtt = 1e9; RACE.msg = ''; for (const w of RACE.who.values()) w.gone = true; for (const w of d.who) raceWho(w.n, w.info, false); RACE.who.delete(d.n); me.seen = Date.now(); if (first) { const e = srvAdd(me.relay); if (!e.key && e.code !== me.code) { e.code = me.code; e.room = ''; } if (e.key) raceSay({ k: 'own', key: e.key }); } saveMe();
-    for (let i = 0; i < 5; i++) setTimeout(racePing, i * 150); if (first) { S.trailer = false; S.damage = true; S.coach = false; if (S.gfx > 1) { S.gfx = 1; quality(); } raceTemplates(); } raceMe();
+    for (let i = 0; i < 5; i++) setTimeout(racePing, i * 150); if (first) { S.trailer = false; S.damage = true; S.coach = false; if (S.gfx > 1) { S.gfx = 1; quality(); } raceCars(); } raceMe();
     if (d.room) raceRoom(d.room); else if (isHost()) raceSet({ id: 1, st: 'lobby', parts: [...keepS.parts], shape: keepS.shape, v: VERSION, level: raceLevel(keepS.level, keepS.parts), wild: keepS.wild, crazy: true, at: 0 }, true);
   } else if (d.k === 'pong') { const r = performance.now() - d.t; if (r <= RACE.rtt * 1.02 + 3) { RACE.off = d.now + r / 2 - performance.now(); RACE.rtt = Math.min(r, RACE.rtt); } else RACE.rtt *= 1.02; return; }
   else if (d.k === 'info') raceWho(d.n, d.info, true); else if (d.k === 'left') { const w = RACE.who.get(d.n); if (w) w.gone = true; } else if (d.k === 'host') RACE.host = d.n; else if (d.k === 'room') raceRoom(d.room);
@@ -6302,14 +6326,14 @@ let roomT = 0;
 function raceRoom(r) {
   if (!r || !goodParts(r.parts)) return; r = { ...r, shape: okShape(r.shape), wild: okWild(r.wild, 3), level: raceLevel(r.level, r.parts), laps: clamp(r.laps | 0, 1, 50), crazy: !!r.crazy, tough: r.tough == null ? null : clamp(r.tough | 0, 0, TOUGHS.length - 1) }; const was = RACE.room, newTough = RACE.on && was && was.tough !== r.tough, moved = !was || was.parts.join() !== r.parts.join() || was.shape !== r.shape || was.level !== r.level || was.crazy !== r.crazy || (was.wild === EASY) !== (r.wild === EASY); RACE.room = r; S.parts = [...r.parts]; S.shape = r.shape; S.level = r.level; if (r.v && r.v !== VERSION && !isHost()) RACE.msg = `This device has version ${VERSION} of the game and ${raceHostName()} has ${r.v}, so the tracks may not match. Update the older one, then join again.`; S.crazy = r.crazy; S.wild = r.wild;
   toughShow(); if (newTough && !isHost() && r.tough != null) say('must', `${raceHostName()} set every vehicle to ${TOUGHS[r.tough][0]}.`, 3);
-  if (r.st === 'race') { if (!RACE.on || RACE.id !== r.id) { clearTimeout(roomT); raceGrid(r); } return; }
+  if (r.st === 'race') { clearTimeout(roomT); const due = () => RACE.joined && RACE.room.st === 'race' && (!RACE.on || RACE.id !== RACE.room.id); if (due()) work('Lining up for the race…', () => { if (due()) raceGrid(RACE.room); }); return; }
   if (RACE.on) { raceStop(); mode = 'menu'; $('hud').hidden = true; open('race'); }
   // Get the track ready behind the lobby, so the start isn't held up by a slow phone
-  if (moved || !RACE.fresh) { clearTimeout(roomT); roomT = setTimeout(() => { if (RACE.joined && !RACE.on) { newCar(); loadTrack(true); RACE.fresh = true; } }, 250); }
+  if (moved || !RACE.fresh) { clearTimeout(roomT); roomT = setTimeout(() => work('Building the track…', () => { if (RACE.joined && !RACE.on) { newCar(); loadTrack(true); RACE.fresh = true; } }), was ? 900 : 0); }   // a wait, so that several terrains can be picked in a row
 }
 function raceStop() { RACE.on = false; glowTick(); for (const n of [...RACE.cars.keys()]) raceDropCar(n); RACE.fresh = false; document.body.classList.remove('racing'); }
 function raceGrid(r) {
-  raceTemplates(true); for (const n of [...RACE.cars.keys()]) raceDropCar(n); RACE.on = true; RACE.id = r.id; RACE.at = r.at; RACE.hold = 0; if (!RACE.fresh || paintCol !== PAINTS[me.col][1]) { paintCol = PAINTS[me.col][1]; newCar(); } loadTrack(!RACE.fresh); RACE.fresh = false;
+  raceTemplates(); for (const n of [...RACE.cars.keys()]) raceDropCar(n); RACE.on = true; RACE.id = r.id; RACE.at = r.at; RACE.hold = 0; if (!RACE.fresh || paintCol !== PAINTS[me.col][1]) { paintCol = PAINTS[me.col][1]; newCar(); } loadTrack(!RACE.fresh); RACE.fresh = false;
   Object.assign(RACE, { laps: 0, fin: 0, over: false, ghost: 0, log: [], dents: [], hits: 0, lapT: 0, best: 0, count: 9, shown: 0 }); RACE.seen = { off: DMG.off, n: '' };
   // After a reload this phone goes back to where it was. Otherwise it lines up in pairs, by seat.
   const back = me.race === r.id && me.seen > Date.now() - 6e5 && rtime() > 3000, z = back ? me.z : 12 - (RACE.n >> 1) * 7; if (back) { RACE.laps = me.laps; RACE.fin = me.fin; } else Object.assign(me, { race: r.id, laps: 0, z: 0, fin: 0 });
@@ -6323,7 +6347,7 @@ function backOn() { const z = C.p[2]; enter(segAt(clamp(z, 0, LP - 1))); resetCa
 function raceEnd() {   // leave, and put this phone's own settings back
   clearTimeout(RACE.wait); clearTimeout(roomT); if (RACE.ws) { const w = RACE.ws; RACE.ws = null; w.onclose = null; try { if (w.readyState === 1) w.send('{"k":"bye"}'); w.close(); } catch (e) { /* already gone */ } }
   if (RACE.on) raceStop(); for (const n of [...RACE.cars.keys()]) raceDropCar(n); Object.assign(RACE, { joined: false, n: -1, host: -1, room: null, fresh: false, msg: '', local: false, hold: 0 }); RACE.who.clear(); if (awake) { awake.release().catch(() => 0); awake = null; }
-  if (keepS) { const g = S.gfx !== keepS.gfx; Object.assign(S, keepS); keepS = null; paintCol = null; if (g) quality(); mode = 'menu'; $('hud').hidden = true; newCar(); loadTrack(true); layout(); syncRows(); }
+  if (keepS) { const g = S.gfx !== keepS.gfx; Object.assign(S, keepS); keepS = null; paintCol = null; if (g) quality(); mode = 'menu'; $('hud').hidden = true; work('Putting your own track back…', () => { newCar(); loadTrack(true); layout(); syncRows(); }); }
 }
 function raceLeave() { const e = !RACE.local && srvOf(me.relay), others = [...RACE.who.values()].filter(w => !w.gone).length; me.code = ''; me.race = 0; saveMe(); raceEnd(); if (AC) AC.suspend(); if (e && e.key) srvRemind(e, others); else open('menu'); }
 
@@ -6352,7 +6376,9 @@ function raceBuild(m) {
   const r = FIT.tyre * .0254 / 2, W = CAR.tyreWidth / 2, ring3 = n => { const g = new THREE.LatheGeometry([[CAR.rim, -W * .8], [r * .80, -W], [r * .96, -W * .9], [r, -W * .6], [r, W * .6], [r * .96, W * .9], [r * .80, W], [CAR.rim, W * .8]].map(p => new THREE.Vector2(...p)), n); g.rotateZ(-Math.PI / 2); return g; }, tyre = bike ? bikeW(0, 0).tyre : ring3(22), fine = ring3(44).toNonIndexed(), stub = merge([[.15, .15, .022, -.02], [.055, .062, .09, .02], [.036, .036, .46, -.25]].map(([a, b, h, x]) => { const g = new THREE.CylinderGeometry(a, b, h, 18); g.rotateZ(-Math.PI / 2); g.translate(x, 0, 0); return g.toNonIndexed(); })); const rim = bike ? merge([bikeW(0, 0).rim, bikeW(0, 0).metal].map(g => g.clone())) : wheelG[0].userData.sp.children[0].children.find(q => q.material === rimMat).geometry.clone();
   const gloss = ['metalness', 'roughness', 'clearcoat'].map(k => MAT.paint[k]); RCARS[m] = { bike, tyre2: bike && bikeW(1, 0).tyre, rim2: bike && merge([bikeW(1, 0).rim, bikeW(1, 0).metal].map(g => g.clone())), list, tyre, fine, stub, fit: { r, rr: CAR.rim, W }, rim, r, cg: [...CG], box: CAR.box, mass: CAR.mass, rest0: CAR.rest, rest: CAR.rest - FIT.lift * .0254, lean: ((CAR.cg[1] + FIT.lift * .0254) * 2 / CAR.track) ** 3, track: CAR.track, wb: CAR.wheelbase, rimCol: CAR.rimCol, gloss, tall: SH.roofY ? roofY(SH.rz[0] * .4) : 1.8 }; Object.assign(fit, old); S.model = own; S.trailer = tow; paintCol = col;
 }
-let tplT = 0; function raceTemplates(now) { clearTimeout(tplT); const left = Object.keys(CARS).filter(m => !RCARS[m]); if (!left.length) return; if (now) { left.forEach(raceBuild); return newCar(); } raceBuild(left[0]); newCar(); tplT = setTimeout(() => { if (RACE.joined && !RACE.on) raceTemplates(); }, 120); }
+// Built while the lobby is open, one a frame, or all at once if the race starts first
+function raceTemplates() { const left = Object.keys(CARS).filter(m => !RCARS[m]); if (left.length) { left.forEach(raceBuild); newCar(); } }
+const raceCars = () => work('Getting the race ready…', async () => { for (const m in CARS) { if (!RACE.joined || RACE.on) return; if (!RCARS[m]) { raceBuild(m); newCar(); await painted(); } } });
 const rTyre = new THREE.MeshStandardMaterial({ color: '#1b1b1c', roughness: .92 });
 function raceBody(o) {   // a fresh body, sharing its shape with every other car of that kind until it is dented
   for (const m of [...o.body.children]) { if (o.owned) m.geometry.dispose(); o.body.remove(m); } o.owned = false; for (const q of RCARS[o.model].list) { const m = new THREE.Mesh(q.geo, q.mat === 'frame' ? o.frame : q.mat || o.paint); m.userData.part = q.part; if (!q.geo.boundingSphere) q.geo.computeBoundingSphere(); m.userData.size = q.geo.boundingSphere.radius; m.name = q.name; m.castShadow = !q.mat; m.renderOrder = q.mat && q.mat.transparent ? 2 : 0; o.body.add(m); } o.wheels.forEach((w, i) => raceTyre(o, i, 0));
@@ -6548,8 +6574,8 @@ function raceLink() { if (!location.hash.startsWith('#race=') || RACE.joined) re
 const askTilt = () => { if (S.crazyTilt && !tiltSeen) { const D = window.DeviceOrientationEvent; if (D && D.requestPermission) D.requestPermission().catch(() => {}); } };
 const wildList = id => $(id).replaceChildren(...[EASY, 1, 2, 3].map(n => Object.assign(document.createElement('option'), { value: n, textContent: n === EASY ? 'Easy: clear track, steering help' : WILD[n - 1][0] })));
 function raceSetup() {
-  for (const m in CARS) { const b = document.createElement('button'); b.className = 'alt pick'; b.dataset.m = m; b.textContent = CARS[m].name; b.onclick = () => { if (m === S.model || RACE.on) return; S.model = m; save(); touch(); newCar(); if (RACE.joined) raceMe(); raceUI(); }; $('rcCars').append(b); }
-  PAINTS.forEach(([n, c], i) => { const b = document.createElement('button'); b.className = 'sw2'; b.style.background = c; b.setAttribute('aria-label', n); b.onclick = () => { if (RACE.on) return; me.col = i; saveMe(); if (RACE.joined) raceMe(); raceUI(); }; $('rcCols').append(b); });
+  for (const m in CARS) { const b = document.createElement('button'); b.className = 'alt pick'; b.dataset.m = m; b.textContent = CARS[m].name; b.onclick = () => { if (m !== S.model && !RACE.on) work('Changing vehicle…', () => { if (RACE.on) return; S.model = m; save(); touch(); newCar(); if (RACE.joined) raceMe(); raceUI(); }); }; $('rcCars').append(b); }
+  PAINTS.forEach(([n, c], i) => { const b = document.createElement('button'); b.className = 'sw2'; b.style.background = c; b.setAttribute('aria-label', n); b.onclick = () => { if (RACE.on) return; me.col = i; saveMe(); raceUI(); if (RACE.joined) work('Changing vehicle…', () => { raceMe(); raceUI(); }); }; $('rcCols').append(b); });
   LAPS.forEach(n => $('rcLaps').append(Object.assign(document.createElement('option'), { value: n, textContent: n }))); [1, 2, 3, CRAZYHARD].forEach(i => $('rcLevel').append(Object.assign(document.createElement('option'), { value: i, textContent: LEVELS[i - 1] })));
   $('rcName').oninput = () => { me.name = $('rcName').value.trim().slice(0, 12); saveMe(); }; $('rcName').onchange = () => { if (RACE.joined) raceMe(); raceUI(); }; $('rcCode').oninput = () => {
     const v = $('rcCode').value.trim(), r = relayOf(v), link = v.split(/\s/).find(w => w.includes('#race=')); RACE.msg = '';
@@ -6603,7 +6629,7 @@ const srvLook = () => !$('race').hidden && !RACE.joined && !document.hidden;
 function srvTick() { if (!srvLook()) { for (const r of SV.keys()) srvHang(r); return; } const t = performance.now(); for (const e of [...me.servers]) { const L = SV.get(e.r); if (!L || (!L.ws && t > L.next)) srvOpen(e); else if (e.key && L.ws?.readyState === 1 && t - (L.at || 0) > 30000) { L.at = t; srvAct(e, {}); } } }
 setInterval(srvTick, 1000);
 
-async function srvDo(e, o, ok) { if (RACE.busy) return; RACE.busy = true; raceUI(); await srvReady(e); const d = await srvAct(e, o); RACE.busy = false; srvSay(!d ? `${srvName(e)} did not answer. Check the internet and try again.` : d.bad === 'key' ? 'The password for your server has changed. Type the new one below and tap Connect.' : d.error || ok, !d || !!d.error || !!ok); if (d?.bad === 'key') srvAsk(e); return d && !d.error ? d : null; }
+async function srvDo(e, o, ok) { if (RACE.busy) return; RACE.busy = true; srvSay('Asking the server…', false); await srvReady(e); const d = await srvAct(e, o); RACE.busy = false; srvSay(!d ? `${srvName(e)} did not answer. Check the internet and try again.` : d.bad === 'key' ? 'The password for your server has changed. Type the new one below and tap Connect.' : d.error || ok, !d || !!d.error || !!ok); if (d?.bad === 'key') srvAsk(e); return d && !d.error ? d : null; }
 function srvAsk(e) { $('rcServer').open = true; $('rcRelay').value = e.r + '.workers.dev'; if (e.name) $('rcOwner').value = e.name; $('rcServer').scrollIntoView({ block: 'start' }); $('rcPass').focus(); }
 async function srvConnect() {
   const r = relayOf($('rcRelay').value), pass = $('rcPass').value.trim(), name = $('rcOwner').value.trim(); if (!r) return srvSay('Type your server\u2019s address. It ends in workers.dev.'); if (pass.length < 6) return srvSay('Type your server password. It has six or more characters.'); if (RACE.busy) return;
@@ -6654,7 +6680,7 @@ const BOTNAMES = ['Dusty', 'Bluey', 'Mack', 'Banjo', 'Matilda', 'Snowy', 'Roo'];
 function botJoin() {
   keepMine();
   askTilt(); initSound(); stayAwake(); me.code = ''; me.race = 0; saveMe(); Object.assign(RACE, { local: true, joined: true, n: 0, host: 0, off: 0, hold: 0, msg: '' }); RACE.who.clear(); botSeats();
-  S.trailer = false; S.damage = true; S.coach = false; if (S.gfx > 1) { S.gfx = 1; quality(); } raceTemplates(); raceMe(); raceSet({ id: 1, st: 'lobby', parts: [...keepS.parts], shape: keepS.shape, level: raceLevel(keepS.level, keepS.parts), wild: keepS.wild, crazy: true, at: 0 }, true); $('race').scrollTop = 0;
+  S.trailer = false; S.damage = true; S.coach = false; if (S.gfx > 1) { S.gfx = 1; quality(); } raceCars(); raceMe(); raceSet({ id: 1, st: 'lobby', parts: [...keepS.parts], shape: keepS.shape, level: raceLevel(keepS.level, keepS.parts), wild: keepS.wild, crazy: true, at: 0 }, true); $('race').scrollTop = 0;
 }
 // What you picked for each seat: a car, or '' for any, and a colour number, or -1 for any
 const foeCar = i => Array.isArray(S.foes) && Object.hasOwn(CARS, S.foes[i] || '') ? S.foes[i] : '', foeCol = i => Array.isArray(S.foeCols) && Number.isInteger(S.foeCols[i]) && PAINTS[S.foeCols[i]] ? S.foeCols[i] : -1;
@@ -7905,18 +7931,18 @@ const resume = () => { open(null); mode = 'drive'; last = 0; if (AC && AC.state 
 function pause() { if (mode !== 'drive') return; syncRows(); open('pause'); }
 function layout() { $('hud').classList.toggle('crazy', S.crazy); { const on = tiltingNow(); if (on !== $('hud').classList.contains('tilting')) { tiltNew = on; tiltShow(false); } tiltFirst(); $('hud').classList.toggle('tilting', on); if (on) tiltSens(S.steerSens); } const st = $('steer'); st.classList.toggle('tilt', tiltOn() && tiltLive); $('gauges').hidden = !S.gauges; const dh = tows() ? 340 : 248; if ($('diag').height !== dh) $('diag').height = dh; $('diag').style.height = (phone ? 84 : 124) * dh / 248 + 'px'; $('bLockR').hidden = !FIT.rearLock; $('bLockF').hidden = !FIT.frontLock; resize(); }
 for (const k of PARTS) { const b = document.createElement('button'); b.className = 'ter'; b.style.background = TERRAINS[k].chip; b.dataset.k = k; b.onclick = () => pickPart(k); $('terrains').append(b); }
-let menuT = 0;
+let menuT = 0; const showTrack = () => trackKey() === built ? loadTrack() : work('Building the track…', () => loadTrack());
 function pickPart(k) {
   const a = S.parts; if ($('joinOn').checked) { if (a.includes(k)) { if (a.length > 1) S.parts = a.filter(q => q !== k); } else if (a.length < MAX_PARTS) S.parts = [...a, k]; else { syncRows(`A scene holds up to ${MAX_PARTS} terrains. Tap one to take it out.`); return; } } else S.parts = [k];
-  save(); syncRows(); clearTimeout(menuT); menuT = setTimeout(() => { if (mode === 'menu') loadTrack(); }, 350);
+  save(); syncRows(); clearTimeout(menuT); menuT = setTimeout(() => { if (mode === 'menu') showTrack(); }, $('joinOn').checked ? 900 : 350);   // longer when joining, so that several can be picked in a row
 }
-$('joinOn').onchange = e => { if (!e.target.checked && S.parts.length > 1) { S.parts = [S.parts[0]]; save(); loadTrack(); } syncRows(); };
+$('joinOn').onchange = e => { if (!e.target.checked && S.parts.length > 1) { S.parts = [S.parts[0]]; save(); showTrack(); } syncRows(); };
 $('joinOn').checked = S.parts.length > 1;
-wildList('wild'); $('wild').onchange = e => { S.wild = okWild(e.target.value); save(); if (trackKey() !== built) loadTrack(); };
-$('shape').replaceChildren(...Object.entries(SHAPE).map(([value, textContent]) => Object.assign(document.createElement('option'), { value, textContent }))); $('shape').onchange = e => { S.shape = okShape(e.target.value); save(); loadTrack(); syncRows(); };
+wildList('wild'); $('wild').onchange = e => { S.wild = okWild(e.target.value); save(); if (trackKey() !== built) showTrack(); };
+$('shape').replaceChildren(...Object.entries(SHAPE).map(([value, textContent]) => Object.assign(document.createElement('option'), { value, textContent }))); $('shape').onchange = e => { S.shape = okShape(e.target.value); save(); syncRows(); showTrack(); };
 const defName = () => S.parts.map(k => TERRAINS[k].name).join(' + ');
 function sceneList() {
-  $('sceneBox').hidden = !scenes.length; $('scenes').replaceChildren(...scenes.map((c, i) => { const ok = c && goodParts(c.parts), r = document.createElement('div'); r.className = 'scene'; const b = document.createElement('button'), t = document.createElement('b'), n = document.createElement('span'), x = document.createElement('button'); t.textContent = (c && c.name) || 'Scene'; n.textContent = ok ? `${c.parts.map(k => TERRAINS[k].name).join(', ')} · ${LEVELS[c.level - 1] || LEVELS[0]}` : 'Made by a different version, so it cannot be opened here'; b.append(t, n); b.disabled = !ok; b.onclick = () => { S.parts = [...c.parts]; S.level = clamp(c.level | 0, 1, 5); S.shape = okShape(c.shape); $('joinOn').checked = S.parts.length > 1; save(); syncRows(); loadTrack(); }; x.className = 'del'; x.textContent = 'Delete'; x.setAttribute('aria-label', `Delete ${t.textContent}`); x.onclick = () => { if (x.dataset.sure) { scenes = scenes.filter((_, k) => k !== i); store.write(SCENES_KEY, scenes); touch(); sceneList(); } else { x.dataset.sure = 1; x.textContent = 'Sure?'; setTimeout(() => { delete x.dataset.sure; x.textContent = 'Delete'; }, 3000); } }; r.append(b, x); return r; }));
+  $('sceneBox').hidden = !scenes.length; $('scenes').replaceChildren(...scenes.map((c, i) => { const ok = c && goodParts(c.parts), r = document.createElement('div'); r.className = 'scene'; const b = document.createElement('button'), t = document.createElement('b'), n = document.createElement('span'), x = document.createElement('button'); t.textContent = (c && c.name) || 'Scene'; n.textContent = ok ? `${c.parts.map(k => TERRAINS[k].name).join(', ')} · ${LEVELS[c.level - 1] || LEVELS[0]}` : 'Made by a different version, so it cannot be opened here'; b.append(t, n); b.disabled = !ok; b.onclick = () => { S.parts = [...c.parts]; S.level = clamp(c.level | 0, 1, 5); S.shape = okShape(c.shape); $('joinOn').checked = S.parts.length > 1; save(); syncRows(); showTrack(); }; x.className = 'del'; x.textContent = 'Delete'; x.setAttribute('aria-label', `Delete ${t.textContent}`); x.onclick = () => { if (x.dataset.sure) { scenes = scenes.filter((_, k) => k !== i); store.write(SCENES_KEY, scenes); touch(); sceneList(); } else { x.dataset.sure = 1; x.textContent = 'Sure?'; setTimeout(() => { delete x.dataset.sure; x.textContent = 'Delete'; }, 3000); } }; r.append(b, x); return r; }));
 }
 click('saveScene', () => {
   const name = $('sceneName').value.trim() || defName(), c = { name, parts: [...S.parts], level: S.level, shape: S.shape }, at = scenes.findIndex(q => q && q.name === name), next = at < 0 ? [...scenes, c] : scenes.map((q, i) => i === at ? c : q);
@@ -7974,7 +8000,7 @@ function carUI() {
   $('carNote').textContent = CAR.bike ? `The bike is based on ${CAR.from}. ${CAR.tar ? 'It suits the Winding road, Highway and Street best. Its lights, clocks, mirrors and exhaust' : 'Its plastics, lights and bags'} can come off in a crash.` : $('carNote').textContent;
   LESSON = CAR.road ? LESSON_ROAD() : towed(CAR.part ? LESSON_PART() : LESSON_FULL);
 }
-for (const m in CARS) { const b = document.createElement('button'); b.className = 'alt pick'; b.dataset.m = m; b.textContent = CARS[m].name; b.onclick = () => { if (m === S.model) return; S.model = m; save(); touch(); newCar(); syncRows(); }; $('cars').append(b); }
+for (const m in CARS) { const b = document.createElement('button'); b.className = 'alt pick'; b.dataset.m = m; b.textContent = CARS[m].name; b.onclick = () => { if (m !== S.model) work('Changing vehicle…', () => { S.model = m; save(); touch(); newCar(); syncRows(); }); }; $('cars').append(b); }
 // Rebuilds the car on its starting spot after a change of car or fit-out
 let forBike = false;   // Arcade Easy mode was switched on only because the bike needs it, so a car gets the usual controls back
 function newCar() { $('keepBtn').hidden = true; if (CARS[S.model].bike) { if (!RACE.on && !S.crazy) { S.crazy = forBike = true; view.mode = DRONE; } } else if (forBike && !RACE.on) { S.crazy = forBike = false; view.mode = 0; } buildCar(); carUI(); C.winch = null; resetCar(pathX(0) + lane(), 0); poseCar(); layout(); }
@@ -7984,17 +8010,17 @@ function syncRows(msg) {
   for (const b of $('terrains').children) { const n = S.parts.indexOf(b.dataset.k); b.classList.toggle('on', n >= 0); b.textContent = (S.parts.length > 1 && n >= 0 ? n + 1 + '. ' : '') + TERRAINS[b.dataset.k].name; b.setAttribute('aria-pressed', n >= 0); } $('sceneName').placeholder = defName(); $('shape').value = S.shape; S.level = okLevel(S.level, S.parts); $('diff').max = S.parts.includes('park') ? CRAZYHARD : 5; $('diff').value = S.level; $('diffTxt').value = LEVELS[S.level - 1]; $('tiltOn').checked = $('tiltOn2').checked = $('rcTilt').checked = tiltOn(); $('towOn').checked = S.trailer; $('crazyOn').checked = S.crazy; $('wild').value = S.wild; $('wildRow').hidden = !S.crazy; $('coachOn').checked = $('coachOn2').checked = S.coach; $('gfx').value = S.gfx; $('gfxTxt').value = GFX[S.gfx]; $('fpsOn').checked = S.fps; $('dmgOn').checked = S.damage; $('beastOn').checked = S.animals; $('folkOn').checked = S.people; trafShowSet(); toughShow(); $('steerSens').value = S.steerSens; $('steerSensTxt').value = QUICK[S.steerSens - 1]; $('tiltRev').checked = S.tiltRev; $('gaugeOn').checked = S.gauges; $('vol').value = S.vol; $('volTxt').value = S.vol + '%';
   $('menuNote').textContent = msg || (store.bad ? 'Some saved data could not be read. It has been left alone, and nothing will be written over it.' : S.parts.length > 1 ? `You will drive ${S.parts.map(k => TERRAINS[k].name).join(', then ')}.` : brief(TERRAINS[S.parts[0]])) + ' Version ' + VERSION + '.';
 }
-$('diff').oninput = () => { S.level = +$('diff').value; save(); syncRows(); }; $('diff').onchange = () => loadTrack();
-$('crazyOn').onchange = e => { if (CAR.bike && !e.target.checked) return syncRows('The bike is ridden in Arcade Easy mode. To turn Arcade Easy mode off, pick a car.'); S.crazy = e.target.checked; forBike = false; view.mode = S.crazy ? DRONE : 0; save(); newCar(); if (trackKey() !== built) loadTrack(); layout(); syncRows(S.crazy ? `Arcade Easy mode is on. Thumb on green to go and on red to brake, then reverse. Steer with the arrows, or turn on Tilt to steer. For an easy drive, set Arcade level to Easy. Nothing here is how a real car drives${S.trailer && !CAR.road ? '. The camper trailer comes too, and it breaks off if it rolls' : ''}.` : ''); }; $('towOn').onchange = e => { S.trailer = e.target.checked; save(); touch(); newCar(); syncRows(); }; for (const id of ['tiltOn', 'tiltOn2', 'rcTilt']) $(id).onchange = e => { const on = e.target.checked; S[S.crazy ? 'crazyTilt' : 'tilt'] = on; save(); tiltLive = true; if (on) startTilt().then(centreTilt); layout(); syncRows(); }; for (const id of ['coachOn', 'coachOn2']) $(id).onchange = e => { S.coach = e.target.checked; save(); syncRows(); };
-$('gfx').oninput = () => { $('gfxTxt').textContent = GFX[+$('gfx').value]; }; $('gfx').onchange = () => { S.gfx = +$('gfx').value; save(); quality(); for (const t of T.trees) t.fall = 0; drawWorld(); poseCar(); syncRows(); }; $('fpsOn').onchange = e => { S.fps = e.target.checked; save(); syncRows(); };
+$('diff').oninput = () => { S.level = +$('diff').value; save(); syncRows(); }; $('diff').onchange = showTrack;
+$('crazyOn').onchange = e => { if (CAR.bike && !e.target.checked) return syncRows('The bike is ridden in Arcade Easy mode. To turn Arcade Easy mode off, pick a car.'); S.crazy = e.target.checked; forBike = false; view.mode = S.crazy ? DRONE : 0; save(); work('Changing the controls…', () => { newCar(); if (trackKey() !== built) loadTrack(); layout(); syncRows(S.crazy ? `Arcade Easy mode is on. Thumb on green to go and on red to brake, then reverse. Steer with the arrows, or turn on Tilt to steer. For an easy drive, set Arcade level to Easy. Nothing here is how a real car drives${S.trailer && !CAR.road ? '. The camper trailer comes too, and it breaks off if it rolls' : ''}.` : ''); }); }; $('towOn').onchange = e => { S.trailer = e.target.checked; save(); touch(); work('Changing vehicle…', () => { newCar(); syncRows(); }); }; for (const id of ['tiltOn', 'tiltOn2', 'rcTilt']) $(id).onchange = e => { const on = e.target.checked; S[S.crazy ? 'crazyTilt' : 'tilt'] = on; save(); tiltLive = true; if (on) startTilt().then(centreTilt); layout(); syncRows(); }; for (const id of ['coachOn', 'coachOn2']) $(id).onchange = e => { S.coach = e.target.checked; save(); syncRows(); };
+$('gfx').oninput = () => { $('gfxTxt').textContent = GFX[+$('gfx').value]; }; $('gfx').onchange = () => { S.gfx = +$('gfx').value; save(); work('Changing the picture quality…', () => { quality(); for (const t of T.trees) t.fall = 0; drawWorld(); poseCar(); syncRows(); }); }; $('fpsOn').onchange = e => { S.fps = e.target.checked; save(); syncRows(); };
 $('steerSens').oninput = () => { S.steerSens = +$('steerSens').value; save(); syncRows(); }; $('tiltRev').onchange = e => { S.tiltRev = e.target.checked; save(); }; $('vol').oninput = () => { S.vol = +$('vol').value; save(); syncRows(); if (master) master.gain.value = S.vol / 100; };
-click('goBtn', () => begin(false)); click('learnBtn', () => begin(true)); click('carBtn', () => open('mycar')); click('helpBtn', () => open('help')); click('helpOk', () => open('menu')); click('carOk', () => { $('keepBtn').hidden = true; newCar(); if (RACE.joined) raceMe(); open('menu'); });
-click('resBtn', resume); click('fixBtn', () => { if (blown || rebuild) return resume(); repair(); if (C.tl?.free) { C.tl = newTrailer(Math.atan2(C.R[2], C.R[8])); } fire = 0; resume(); say('must', CAR.bike ? 'The bike is repaired, and the old parts are cleared away.' : 'The car is repaired, and the old parts are cleared away.', 3); }); $('beastOn').onchange = e => { S.animals = e.target.checked; save(); buildHerds(); buildBirds(); fenceShow(); }; $('folkOn').onchange = e => { S.people = e.target.checked; save(); buildFolk(); }; $('dmgOn').onchange = e => { S.damage = e.target.checked; save(); toughShow(); }; $('gaugeOn').onchange = e => { S.gauges = e.target.checked; save(); layout(); }; click('zeroBtn', () => { centreTilt(); resume(); }); for (const id of ['midBtn', 'midBtn2']) click(id, () => { centreTilt(); if (id === 'midBtn2') tiltShow(true); say('must', 'This is now straight ahead.', 1.6); }); click('recBtn', () => { recover(); resume(); }); click('restBtn', () => begin(false)); click('quitBtn', () => RACE.on ? raceLeave() : toMenu()); 
+click('goBtn', () => begin(false)); click('learnBtn', () => begin(true)); click('carBtn', () => open('mycar')); click('helpBtn', () => open('help')); click('helpOk', () => open('menu')); click('carOk', () => work('Changing vehicle…', () => { newCar(); if (RACE.joined) raceMe(); open('menu'); }));
+click('resBtn', resume); click('fixBtn', () => blown || rebuild ? resume() : work('Repairing…', () => { repair(); if (C.tl?.free) { C.tl = newTrailer(Math.atan2(C.R[2], C.R[8])); } fire = 0; resume(); say('must', CAR.bike ? 'The bike is repaired, and the old parts are cleared away.' : 'The car is repaired, and the old parts are cleared away.', 3); })); $('beastOn').onchange = e => { S.animals = e.target.checked; save(); buildHerds(); buildBirds(); fenceShow(); }; $('folkOn').onchange = e => { S.people = e.target.checked; save(); buildFolk(); }; $('dmgOn').onchange = e => { S.damage = e.target.checked; save(); toughShow(); }; $('gaugeOn').onchange = e => { S.gauges = e.target.checked; save(); layout(); }; click('zeroBtn', () => { centreTilt(); resume(); }); for (const id of ['midBtn', 'midBtn2']) click(id, () => { centreTilt(); if (id === 'midBtn2') tiltShow(true); say('must', 'This is now straight ahead.', 1.6); }); click('recBtn', () => { recover(); resume(); }); click('restBtn', () => begin(false)); click('quitBtn', () => RACE.on ? raceLeave() : toMenu()); 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!RACE.on) pause(); else if (RACE.local && mode === 'drive') raceMenu(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
 // Straight to the main menu. The drive is kept, so it can be picked up again until something else is chosen.
 function stopGame() { mode = 'menu'; recheck(); $('hud').hidden = true; if (AC) AC.suspend(); view.snap = true; syncRows(); open('menu'); $('keepBtn').hidden = false; $('menu').scrollTop = 0; }
 click('stopBtn', () => RACE.on ? raceMenu() : stopGame()); click('keepBtn', () => { if (AC) AC.resume(); view.snap = true; resume(); layout(); });
-function toMenu() { mode = 'menu'; $('hud').hidden = true; lesson = -1; if (AC) AC.suspend(); syncRows(); loadTrack(); open('menu'); }
+function toMenu() { mode = 'menu'; $('hud').hidden = true; lesson = -1; if (AC) AC.suspend(); syncRows(); open('menu'); showTrack(); }
 let built = ''; const trackKey = () => S.parts.join() + S.level + S.shape + (clearRun() ? ' clear' : '') + (S.crazy ? ' c' : '');
 function loadTrack(force) {
   $('keepBtn').hidden = true; myPsi = null; clearMarks(); repair(true); slowMo = fire = blown = tipT = rebuild = 0; wreckUI();
@@ -8042,30 +8068,31 @@ click('bkBtn', () => { bkState(); open('backup'); }); click('bkOk', () => open('
 click('bkSave', async () => {
   if (store.bad) return bkState('Some saved data could not be read, so a backup now would be incomplete. Nothing was saved.');
   const t = Date.now(), dt = new Date(), name = `muz-4x4-backup-${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}-${String(dt.getHours()).padStart(2, '0')}${String(dt.getMinutes()).padStart(2, '0')}.json`, file = new File([makeBackup()], name, { type: 'application/json' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); meta.backup = t; store.write(META_KEY, meta); return bkState('Backup handed over. Check that it reached the place you chose.'); } catch (e) { if (e.name === 'AbortError') return bkState('Backup cancelled.'); } }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { bkState('Opening the share options…'); await navigator.share({ files: [file], title: name }); meta.backup = t; store.write(META_KEY, meta); return bkState('Backup handed over. Check that it reached the place you chose.'); } catch (e) { if (e.name === 'AbortError') return bkState('Backup cancelled.'); } }
   const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); meta.backup = t; store.write(META_KEY, meta); bkState(`Saved as ${name}. Look in Downloads.`);
 });
 click('bkLoad', () => { $('bkFile').value = ''; $('bkFile').click(); });
 $('bkFile').onchange = async () => {
   const f = $('bkFile').files[0]; if (!f) return; let msg = '';
-  try { const d = readBackup(await f.text()), w = restoreWarnings(d), n = d.scenes.length; if (await confirmBox('Replace everything?', [`This backup was made on ${when(Date.parse(d.exportedAt))} on ${d.device === 'iPad' || d.device === 'iPhone' ? 'an ' + d.device : 'another device'}, with ${n} saved scene${n === 1 ? '' : 's'}.`, `It replaces the scenes, car set-up, plate and settings on this ${device()}.`], w, w.length ? 'Overwrite anyway' : 'Restore')) { applyBackup(d); msg = `Restored ${n} saved scene${n === 1 ? '' : 's'} and your car set-up.`; } else msg = 'Restore cancelled. Nothing was changed.'; } catch (e) { msg = e.message; }
+  try { const d = readBackup(await f.text()), w = restoreWarnings(d), n = d.scenes.length; if (await confirmBox('Replace everything?', [`This backup was made on ${when(Date.parse(d.exportedAt))} on ${d.device === 'iPad' || d.device === 'iPhone' ? 'an ' + d.device : 'another device'}, with ${n} saved scene${n === 1 ? '' : 's'}.`, `It replaces the scenes, car set-up, plate and settings on this ${device()}.`], w, w.length ? 'Overwrite anyway' : 'Restore')) { await work('Restoring your backup…', () => applyBackup(d)); msg = `Restored ${n} saved scene${n === 1 ? '' : 's'} and your car set-up.`; } else msg = 'Restore cancelled. Nothing was changed.'; } catch (e) { msg = e.message; }
   bkState(msg); open('backup');
 };
-const updLabel = (t, ready) => { $('updBtn').textContent = t || `Version ${VERSION}. Check for update`; $('updBtn').classList.toggle('ready', !!ready); }; updLabel();
-async function published() { const r = await fetch(location.pathname, { cache: 'reload' }); if (!r.ok) throw 0; const m = /const VERSION = '([\d.]+)'/.exec(await r.text()); if (!m) throw 0; return m[1]; }
+async function published() { const r = await fetch(location.pathname, { cache: 'reload', signal: AbortSignal.timeout?.(20000) }); if (!r.ok) throw 0; const m = /const VERSION = '([\d.]+)'/.exec(await r.text()); if (!m) throw 0; return m[1]; }
 let updBusy = false, updAt = 0;
 async function checkUpdate(tapped) {
-  if (updBusy) return; updBusy = true; updAt = Date.now(); if (tapped) updLabel('Checking…');
+  if (updBusy) return; updBusy = true; updAt = Date.now(); checking();
   try { const v = await published(); if (newer(v, VERSION)) { if (tapped) { updLabel('Updating…'); location.reload(); return; } updLabel(`New version ${v} is out. Tap here to update from ${VERSION}`, true); } else { updLabel(); if (tapped) syncRows(newer(VERSION, v) ? `You have ${VERSION}, which is newer than the published ${v}. Nothing was changed.` : `You have the latest version, ${VERSION}.`); } }
   catch (e) { updLabel(); if (tapped) syncRows(`Could not check for updates. You still have version ${VERSION} and it works as before.`); } updBusy = false;
 }
 click('updBtn', () => checkUpdate(true));
 // A Home Screen app can stay open for days, so look again whenever the menu comes back
 const recheck = () => { if (mode === 'menu' && !document.hidden && Date.now() - updAt > 3e5) checkUpdate(false); }; document.addEventListener('visibilitychange', recheck);
-async function begin(learn) {
-  initSound(); if (learn && S.crazy) { S.crazy = false; newCar(); } const tilt = startTilt(); if (learn) { S.parts = ['bush']; S.shape = 'loop'; $('joinOn').checked = false; S.level = 1; S.coach = true; save(); syncRows(); } loadTrack(true); resume(); $('winch').hidden = $('air').hidden = true; $('console').hidden = phone; layout(); lesson = learn ? 0 : -1; if (learn && CAR.part) { C.xf = C.xfWant = '2H'; C.hubLock = C.cdl = C.cdlWant = false; C.hubT = 0; }   // the lesson teaches 2H to 4H, so it starts in 2H
+// Sound and tilt have to start inside the tap itself, so they come before the work
+function begin(learn) { clearTimeout(menuT); initSound(); const plain = learn && S.crazy; if (plain) S.crazy = false; const tilt = startTilt(); return work('Getting your drive ready…', () => { if (plain) newCar(); startDrive(learn); tilt.then(centreTilt); }); }
+function startDrive(learn) {
+  if (learn) { S.parts = ['bush']; S.shape = 'loop'; $('joinOn').checked = false; S.level = 1; S.coach = true; save(); syncRows(); } loadTrack(true); resume(); $('winch').hidden = $('air').hidden = true; $('console').hidden = phone; layout(); lesson = learn ? 0 : -1; if (learn && CAR.part) { C.xf = C.xfWant = '2H'; C.hubLock = C.cdl = C.cdlWant = false; C.hubT = 0; }   // the lesson teaches 2H to 4H, so it starts in 2H
   $('lesson').hidden = true;
-  if (!learn) { C.engine = true; C.we = 72; if (S.crazy) say('tip', `Arcade Easy mode. ${phone ? 'Green goes, amber skids, red brakes and reverses.' : 'Thumb on green to go, on amber for the handbrake, on red to brake and then reverse.'} ${S.crazyTilt ? 'Tilt' : 'Left and right'} to steer.${easy() ? ' The car follows the track by itself until you steer.' : ''}`, 5); else say('tip', brief(T.def) + (C.tl ? ` You are towing ${(C.tl.kg / 1000).toFixed(1)} t, so leave more room to stop and swing wide.` : ''), 13); } centreTilt(); await tilt; centreTilt();
+  if (!learn) { C.engine = true; C.we = 72; if (S.crazy) say('tip', `Arcade Easy mode. ${phone ? 'Green goes, amber skids, red brakes and reverses.' : 'Thumb on green to go, on amber for the handbrake, on red to brake and then reverse.'} ${S.crazyTilt ? 'Tilt' : 'Left and right'} to steer.${easy() ? ' The car follows the track by itself until you steer.' : ''}`, 5); else say('tip', brief(T.def) + (C.tl ? ` You are towing ${(C.tl.kg / 1000).toFixed(1)} t, so leave more room to stop and swing wide.` : ''), 13); } centreTilt();
 }
 function recover() { if (blown || rebuild) return; stats.resets++; const z = stats.last < 0 ? 0 : T.gates[stats.last].z - 3, h = C.winch.heat, b = C.winch.burnt; enter(segAt(z)); resetCar(pathX(z) + lane(), z, true); near(); C.winch.heat = h; C.winch.burnt = b; if (!C.engine) { C.engine = true; C.we = 72; } C.lever = 'P'; if (C.xf === 'N') C.xf = C.xfWant = '2H'; view.snap = true; if (!S.crazy) say('tip', 'You are back at the last gate, in P. Hold the brake and select D.', 6); }
 // On sealed parts the car starts in the left lane. +x is left.
@@ -8161,7 +8188,7 @@ function loop(now) {
 const behind = () => frame % ($('menu').hidden ? 8 : 2) === 0;
 function menuShot() { poseCar(); riders(1 / 60); const a = view.az * Math.PI / 180, f = toW(0, .9, C.tl ? -2.2 : 0), s = innerWidth > innerHeight ? C.tl ? 2.4 : CAR.bike ? 1.1 : 1.6 : 0, far = C.tl ? 10.5 : CAR.bike ? 4.6 : 7.2, x = f[0] - Math.sin(a) * far, z = f[2] - Math.cos(a) * far; cam.up.set(0, 1, 0); cam.position.set(x, Math.max(f[1] + .9, height(x, z) + .6), z); cam.lookAt(f[0] + Math.cos(a) * s, f[1], f[2] - Math.sin(a) * s); setFov(44); }
 addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
-raceSetup(); trafSetup(); toughSetup(); quality(); buildCar(); carUI(); sceneList(); syncRows(); setTimeout(() => checkUpdate(false), 2500); loadTrack(); rot(); poseCar(); layout(); requestAnimationFrame(loop);
+raceSetup(); trafSetup(); toughSetup(); quality(); buildCar(); carUI(); sceneList(); syncRows(); setTimeout(() => checkUpdate(false), 500); loadTrack(); rot(); poseCar(); layout(); requestAnimationFrame(loop); removeEventListener('error', noStart, true); if (!jobs) painted().then(painted).then(() => { if (!jobs) $('busy').hidden = true; });
 if (location.hash === '#test') window.game = { get blown() { return blown; }, spGuide, spPoint, loopNeed, spOf, flame, fxFlush, holed, pierce, holeKit, rayCar, embers, get flN() { return flMesh.geometry.instanceCount; }, pkFire, pkBlast, parkFree, treeCars, freeWay, pkFires, LITTER, backOn, litter, get litN() { return litN; }, debris, marks, get pkp() { return T.pkp; }, get T() { return T; }, MORE, get pkT() { return pkT; }, soil, breakPiece, CG, FOLK, buildFolk, folkTick, folkMesh, folkBones, SCARE, scare, folkData, get debris2() { return debris; }, breakRock, hitWall, hitHome, fallHome, WRECKS, onPark, carKit, SHOP, PARK, WALTZ, get park() { return T.seg.park; }, SKY, BIRDS, birdKit, birdOf, birdTick, buildBirds, newFlock, newBird, drawBirds, TR, TKIND, trafBody, trafAt, trafShow, buildTraffic, trafTold, trafCrash, trafMat, bikeFall, riderTick, get rider() { return myRider; }, setPose, newPose, SWIM, SCHOOLS, swimTick, fishMesh, newSwimmer, poseSwim, water, fallTrees, hitTree, HERDS, buildHerds, herdTick, poseBeast, newBeast, meetCar, hitFence, SNAGS, snag, get dragWire() { return dragWire; }, midX, lapY, sun, SUN, makeBeast, BEASTS, beastGeo, growBeast, tlCrash, TDM, tlBody, skidMarks, popTyre, act, debris, marks, height, get myPsi() { return myPsi; }, set myPsi(v) { myPsi = v; }, glassC, wipers: () => wipers, tiltShow, fly, layoutT: () => layout(), get goAt() { return goAt; }, tiltSteer, startTilt, easy, get tilt() { return [tiltRaw, tiltZero, tiltLive, tiltSeen]; }, raceHurt, P, splashes, get drops() { return drops; }, lookRound, get look() { return look; }, get AC() { return AC; }, get gain() { return master.gain.value; }, jolt, raceHud, raceEnds, wreckage, explode, burn, get fire() { return [fire, blown, tipT, rebuild]; }, startRebuild, raceEngines, otherLoop, RACE, me, best, rtime, raceFar, raceOrder, raceJoin, raceLeave, raceSet, raceUI, raceUnstick, raceMenu, raceTemplates, RCARS, readInput, loop, get paint() { return MAT.paint.color.getHexString(); }, crash, tear, hang, loseProp, DMG, steerTo(v, dt) { touchSteer = v; readInput(dt || 1 / 60); }, get slow() { return slowMo; }, trees: () => T.trees, smashThrough, hitTree, hitThing, initSound, audio, kit: () => engKit, engineLoop, ENGINES, DMG, debris, crash, repair, comeOff, loseWheel, bodyG, lineU, wrap, get loop() { return [LP, DX, DY, IA, IB, NR]; }, C, T, S, CARS, get car() { return CAR; }, get fit() { return FIT; }, pick(m) { S.model = m; newCar(); }, inp, act, view, stats, step, sim, visuals, draw, hud, anchorUI, begin, resume, loadTrack, resetCar, hookTo, anchorsNear, wip, pathX, height, soil, water, toW, cam, scene, get frame() { return frame; }, set frame(v) { frame = v; }, renderer: gl, events, DT, buildCar, get gates() { return T.gates; }, segAt, places, store, get scenes() { return scenes; }, setAuto: v => { auto = v; }, get mode() { return mode; }, set mode(v) { mode = v; }, get lesson() { return lesson; }, setTime: v => { time = v; }, cool, wh: () => C.wh, poseCar };
 </script>
 <script src="terms.js"></script>
