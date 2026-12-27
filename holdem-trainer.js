@@ -207,7 +207,7 @@ function recommend(eq, potOdds) {
 /* =========================================================================
    4. GAME CONSTANTS & BOT AI
    ========================================================================= */
-const VERSION = "v47";
+const VERSION = "v48";
 const STARTING_STACK = 500;
 const SMALL_BLIND = 25;
 const BIG_BLIND = 50;
@@ -1329,7 +1329,7 @@ function SettingsOverlay({ settings, onChange, onClose, midHand }) {
             React.createElement(ToggleRow, { label: "Coaching", detail: "Explain button with advice and starting-hand tiers.", on: settings.coach, onToggle: () => flip("coach") }),
             React.createElement("div", { style: { marginTop: 8 } },
                 React.createElement(BigButton, { onClick: onClose, label: "Back to game", color: COLORS.gold, dark: true, tall: true })),
-            React.createElement("a", { href: "https://muz4x4.github.io/muz-apps/terms.html", target: "_blank", rel: "noopener noreferrer", style: { fontSize: 12, color: "inherit", textAlign: "center", padding: 8 } }, "Terms of use"))));
+            React.createElement("button", { "data-terms": true, style: { minHeight: 44, border: "none", background: "transparent", color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" } }, "Terms of use"))));
 }
 /* ---- remember settings on this phone ---- */
 const SETTINGS_KEY = "holdem-trainer-settings";
