@@ -519,15 +519,14 @@
     <li>Keyboard: arrows or WASD, C camera, V wipers.</li>
   </ol>
   <p class="note">This teaches the sequence and the reasons. The physics is an approximation, so never use it to judge whether a real slope, river or recovery is safe. In real recoveries use a tree trunk protector, a rope damper and rated gear, and keep people clear.</p>
-  <p class="note"><a href="https://muz4x4.github.io/muz-apps/terms.html" target="_blank" rel="noopener noreferrer" style="color:inherit">Terms of use</a></p>
-  <div class="btns"><button class="go" id="helpOk">Done</button></div>
+  <div class="btns"><button class="go" id="helpOk">Done</button><button class="alt" data-terms>Terms of use</button></div>
 </div></div>
 
 <div id="rotate">Turn your phone sideways to drive. If nothing happens, turn off rotation lock.</div>
 
 <script type="module">
 import * as THREE from './vendor/three/three.module.min.js';
-const VERSION = '1.45.1';
+const VERSION = '1.45.2';
 
 /* ---------- The cars. Change these to match the real ones. ---------- */
 // Tyre sizes, in inches across. free: the biggest that fits with no lift. per: how much bigger each inch of lift allows. named: sizes the car really comes with
@@ -8159,5 +8158,6 @@ addEventListener('resize', layout); addEventListener('orientationchange', () => 
 raceSetup(); trafSetup(); toughSetup(); quality(); buildCar(); carUI(); sceneList(); syncRows(); setTimeout(() => checkUpdate(false), 2500); loadTrack(); rot(); poseCar(); layout(); requestAnimationFrame(loop);
 if (location.hash === '#test') window.game = { get blown() { return blown; }, spGuide, spPoint, loopNeed, spOf, flame, fxFlush, holed, pierce, holeKit, rayCar, embers, get flN() { return flMesh.geometry.instanceCount; }, pkFire, pkBlast, parkFree, treeCars, freeWay, pkFires, LITTER, backOn, litter, get litN() { return litN; }, debris, marks, get pkp() { return T.pkp; }, get T() { return T; }, MORE, get pkT() { return pkT; }, soil, breakPiece, CG, FOLK, buildFolk, folkTick, folkMesh, folkBones, SCARE, scare, folkData, get debris2() { return debris; }, breakRock, hitWall, hitHome, fallHome, WRECKS, onPark, carKit, SHOP, PARK, WALTZ, get park() { return T.seg.park; }, SKY, BIRDS, birdKit, birdOf, birdTick, buildBirds, newFlock, newBird, drawBirds, TR, TKIND, trafBody, trafAt, trafShow, buildTraffic, trafTold, trafCrash, trafMat, bikeFall, riderTick, get rider() { return myRider; }, setPose, newPose, SWIM, SCHOOLS, swimTick, fishMesh, newSwimmer, poseSwim, water, fallTrees, hitTree, HERDS, buildHerds, herdTick, poseBeast, newBeast, meetCar, hitFence, SNAGS, snag, get dragWire() { return dragWire; }, midX, lapY, sun, SUN, makeBeast, BEASTS, beastGeo, growBeast, tlCrash, TDM, tlBody, skidMarks, popTyre, act, debris, marks, height, get myPsi() { return myPsi; }, set myPsi(v) { myPsi = v; }, glassC, wipers: () => wipers, tiltShow, fly, layoutT: () => layout(), get goAt() { return goAt; }, tiltSteer, startTilt, easy, get tilt() { return [tiltRaw, tiltZero, tiltLive, tiltSeen]; }, raceHurt, P, splashes, get drops() { return drops; }, lookRound, get look() { return look; }, get AC() { return AC; }, get gain() { return master.gain.value; }, jolt, raceHud, raceEnds, wreckage, explode, burn, get fire() { return [fire, blown, tipT, rebuild]; }, startRebuild, raceEngines, otherLoop, RACE, me, best, rtime, raceFar, raceOrder, raceJoin, raceLeave, raceSet, raceUI, raceUnstick, raceMenu, raceTemplates, RCARS, readInput, loop, get paint() { return MAT.paint.color.getHexString(); }, crash, tear, hang, loseProp, DMG, steerTo(v, dt) { touchSteer = v; readInput(dt || 1 / 60); }, get slow() { return slowMo; }, trees: () => T.trees, smashThrough, hitTree, hitThing, initSound, audio, kit: () => engKit, engineLoop, ENGINES, DMG, debris, crash, repair, comeOff, loseWheel, bodyG, lineU, wrap, get loop() { return [LP, DX, DY, IA, IB, NR]; }, C, T, S, CARS, get car() { return CAR; }, get fit() { return FIT; }, pick(m) { S.model = m; newCar(); }, inp, act, view, stats, step, sim, visuals, draw, hud, anchorUI, begin, resume, loadTrack, resetCar, hookTo, anchorsNear, wip, pathX, height, soil, water, toW, cam, scene, get frame() { return frame; }, set frame(v) { frame = v; }, renderer: gl, events, DT, buildCar, get gates() { return T.gates; }, segAt, places, store, get scenes() { return scenes; }, setAuto: v => { auto = v; }, get mode() { return mode; }, set mode(v) { mode = v; }, get lesson() { return lesson; }, setTime: v => { time = v; }, cool, wh: () => C.wh, poseCar };
 </script>
+<script src="terms.js"></script>
 </body>
 </html>
