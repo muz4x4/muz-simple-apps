@@ -190,6 +190,9 @@
   #menu{background:linear-gradient(90deg,rgba(18,21,23,.94) 0,rgba(18,21,23,.86) 52%,rgba(18,21,23,.25) 100%)}
   .inner{max-width:620px}
   .inner.mid{margin:0 auto}
+  #helpMenu{display:flex;flex-wrap:wrap;gap:8px}#helpMenu button,#help h3 button,#helpBar button{min-height:44px;padding:0 14px;font-size:15px}
+  #help h3{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px;font-size:19px}
+  #helpBar{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;margin-top:14px}#helpBar button{box-shadow:0 4px 14px rgba(0,0,0,.6)}
   h1{font-size:40px;line-height:1;letter-spacing:-.02em;font-weight:800}
   h2{font-size:24px;margin-bottom:10px}
   .sub{color:#c4c3bd;margin:6px 0 16px;max-width:48ch}
@@ -455,36 +458,66 @@
 </div></div>
 
 <div id="help" class="sheet" hidden><div class="inner mid">
-  <h2>How it works</h2>
-  <ol>
+  <h2 id="helpTop">Help</h2>
+  <div id="helpMenu"></div>
+  <h3>Steering, pedals and gears</h3>
+  <ul>
+    <li>Pedals: right thumb accelerates, left thumb brakes. Slide higher for more pedal.</li>
+    <li>Steering: tilt the iPad like a wheel. Lock screen rotation first. However you hold it when you start is straight ahead. Tap Centre to set it again, or drag the bar to steer by finger. In a race it is set just before GO.</li>
+    <li>Steering has its own setting under Game / Pause, from Gentle to Super quick. It covers tilt, the steering bar and keys.</li>
+    <li>Gear lever: slide it with a finger, or tap a gear. Hold the brake to leave P, as in the real car.</li>
+    <li>Keyboard: arrows or WASD, C camera, V wipers.</li>
     <li>Stop / MENU, at the top, goes to the main menu. Keep driving takes you back to where you were.</li>
+  </ul>
+  <h3>Cameras and gauges</h3>
+  <ul>
     <li>The Auto camera looks down the track. If a wheel spins or lifts, it shows in a small picture. It fills the screen only if you are stuck.</li>
     <li>The Drone camera, the usual one in Arcade Easy mode, films you like a TV crew. The faster you go, the straighter behind you it sits. Slower, it drifts from side to side, swings wide for bends, drops back when a car comes up behind, comes in beside you when you are slow or in water, and goes round to the front when you stop. Tap Camera for the other views.</li>
+    <li>Gauges: tap the speed panel to show or hide them. Red means ease off. The temperatures are approximate.</li>
+    <li>The wheel diagram shows green for grip, red for spinning, blue for in the air. A bar means traction control is braking that wheel.</li>
+    <li>Picture quality and a frames per second reading are under Game / Pause. Lower the quality if it is not smooth.</li>
+  </ul>
+  <h3>Tracks</h3>
+  <ul>
     <li>Every track is a loop, so you can keep driving. The bar at the top shows your lap time and your best lap for that track, difficulty and car. A lap with a missed gate doesn't count as a best.</li>
     <li>Track shape: Loop is the short track. Big loop is twice as long, with new bends in the second half. Snake is as long as Big loop and hardly ever goes straight. Best laps are kept for each shape. The map in the top right shows where you are, and your dot leaves the line when you leave the track.</li>
+  </ul>
+  <h3>Racing</h3>
+  <ul>
     <li>Race the computer: one to seven computer racers, with Easy, Medium or Hard drivers. Pick each one's vehicle and colour, or leave either on Any. If an older device stutters, race fewer. No race server or internet needed. You pick up to six terrains, in any order, and the race runs through them all on every lap. You also pick the laps and arcade level, as in a race with friends. Damage stays until the race is over: broken scenery, wrecked traffic, lost parts and rubble are all still there next lap. Pausing stops the race for everyone. When you finish, any car still going is given the time it was heading for. The computer cars steer around you and each other when there is room.</li>
-    <li>Damage, beside the map: a three-second look around your car in a small window, with a count of what has come off.</li>
     <li>Race friends: one person starts a race. The others point a phone camera at the QR code on the screen, or open the shared link. The map in the top right shows everyone in their own colour, with an orange ring around you. Up to six can join, each with their own car and colour. It needs the internet, and a free race server that its owner sets up once. Race friends lists the servers you have been invited to, by name, and whether each one is on. Tap Join on one that is on. The owner can turn theirs on and off there, text invites and make a new race code. A new code takes the server off everyone else's list until they get a new invite. A server turns itself off after an hour with nobody connected. The owner, or the first person there, picks the track, starts, restarts and runs as many races as you like. A race lasts about four minutes, ends half a minute after the winner is home, and then shows every place. If you are stuck in a race, tap Stuck? Reset. If your phone drops out, open Race friends again to get your place back.</li>
-    <li>Gear lever: slide it with a finger, or tap a gear. Hold the brake to leave P, as in the real car.</li>
+  </ul>
+  <h3>Arcade Easy mode and bikes</h3>
+  <ul>
     <li>Arcade Easy mode: rest your right thumb on the accelerator. The green part goes forward and the red part at the bottom brakes, then reverses. The further from the middle, the faster. The amber middle is the handbrake: it locks the wheels for a long skid, and if you steer as well the car slides side on until it stops. To stop in a hurry, use the red part. Go flat out from a standstill and the wheels spin, and the tail can step out or slide down a slope. Ease the accelerator on for a clean start. On a keyboard it is the space bar. Steer with the arrows, or by tilting. A keyboard works too. Arcade level sets the speed and power: Easy, Mild, Wild or Flat out. Easy is for new drivers: nothing is on the track to hit, the computer cars are slower, and the car slows for bends and follows the track until you steer. Setting Difficulty to Easy clears the track too, at any arcade level. In a race, whoever runs it sets that for everyone. To steer by tilting, turn on Tilt to steer. The left and right arrows then make way for a tilt sensitivity slider. A few seconds after you set it, it shrinks to a small Tilt steering button. Tap that to change it or to centre the tilt again. The car slides in the turns, most on mud and sand and least on sealed road, and a fast sideways slide can roll it, a tall car sooner than a low one. Let go of the arrow to catch it. It drops the real-car physics, so use normal mode to practise.</li>
     <li>Adventure bike: you steer, and your rider balances. Full green lifts the front wheel. The amber handbrake locks the back wheel, so a bit of steering swings it round. Logs work as jumps. Lose it and your rider comes off, tumbles if you were fast, then runs back and picks the bike up. He is never hurt. On Easy the bike stays up unless it hits something hard.</li>
     <li>Road bike: rides the same way. It is quickest on the Winding road, Highway and Street. On dirt, sand and mud its smooth tyres slide sooner and it is slower. In a friends race, everyone needs version 1.31.0 to see it.</li>
+  </ul>
+  <h3>Crashes and damage</h3>
+  <ul>
     <li>Crashes bend the car and knock parts off, down to doors and wheels, and it keeps driving. Trees, logs, rocks, parked cars and road works break too. The wreckage stays on the track until you tap Restart or change track. A badly wrecked car catches fire, then blows up. Tap Rebuild the car, and five seconds later it is back at the nearest part of the track with nothing broken. In a race its paint flashes at first, and cars can't hit it until the flashing stops. A hard hit from the side can roll the car. If it stops on its roof or side, it can be rebuilt too. Outside races you can also repair the car, or turn damage off, under Game / Pause.</li>
-    <li>Animals: kangaroos, cattle, sheep, emus and dingoes sometimes run across the road as you come, and can run into you. Crocodiles go for any car or bike in the water or on the bank, moving or stopped, so don't hang about. Animals are never hurt, but the car and the bike are. In Easy they are further ahead of you and the crocodiles are slower. To turn them off, use Animals and fences under Game / Pause.</li>
+    <li>Damage, beside the map: a three-second look around your car in a small window, with a count of what has come off.</li>
     <li>How tough your vehicle is: choose Normal, Tough, Very tough or Indestructible under Game / Pause, in My car, or in the race set-up. It works in every mode and changes only your own car, bike and trailer. In a race with friends, whoever runs the race picks it for everyone, and your own choice comes back when you leave. Indestructible means no dents, lost parts, burst tyres or fire, and a car that ends up on its roof is put back on its wheels. You can still break houses, trees and other cars. A rider still falls off, but the bike comes to no harm. Water in the engine and heat still count, because they come from how you drive.</li>
+  </ul>
+  <h3>Animals, people and traffic</h3>
+  <ul>
+    <li>Animals: kangaroos, cattle, sheep, emus and dingoes sometimes run across the road as you come, and can run into you. Crocodiles go for any car or bike in the water or on the bank, moving or stopped, so don't hang about. Animals are never hurt, but the car and the bike are. In Easy they are further ahead of you and the crocodiles are slower. To turn them off, use Animals and fences under Game / Pause.</li>
     <li>People: on the Street and at the shops, with a few on the beach and some crew at the 4WD test track. They walk, chat, sit at the cafe and wave. They always get out of the way of a car, over a fence if they have to, so nobody is ever hit. To turn them off, use People on foot under Game / Pause.</li>
     <li>Houses and shops on the Street stop a car like a rock does. Hit one hard and that wall breaks, with the room behind it showing. Hit it harder, or often enough, and the whole building comes down. You can drive over what is left, and over fallen trees and broken rocks. The cars parked at the shops can be damaged too, and some houses have a pool to fall into.</li>
     <li>Traffic: ordinary cars use the sealed roads both ways, keeping left, and now and then a four-wheel drive comes along a dirt track. They brake, dodge and sound the horn, but you can still hit them, and it damages both of you. A badly hurt one stays where it stops until you have gone. Set it to Off, Light, Normal or Busy under Game / Pause, or in the race set-up. There are fewer cars with more racers, and on Easy they give you more room. In a friends race, everyone needs version 1.33.0 for traffic.</li>
+  </ul>
+  <h3>4WD test track</h3>
+  <ul>
     <li>4WD test track: 29 obstacles, each with a sign on the left and an easy way round on the right. The Difficulty slider goes one step further here, to Crazy hard. Everything is steeper and taller, and not every car gets over everything. You can pick it for races too. In a friends race, everyone needs version 1.44.0 for this track.</li>
     <li>With Damage on, the test track comes apart. Signs, flags and railings break when you hit them. Planks, logs, step edges, piano keys, rollers and tyres wear out as you drive over them, and sooner if you are heavy, fast or spinning a wheel. Bridges, the spiral's bridge, the loop and most of the big things can come right down if you hit their legs hard. You can crawl through what is left, or take the chicken track. Start again to put it all back.</li>
     <li>The second half of the test track is a war zone: a fire tunnel, petrol drums, bulldozers and excavators, a minefield, giant rocks, laser drones, spiked ditches, nine machine guns and seven tanks. Bullets leave holes, tank shells and rockets blow up on your car, and lasers leave a burnt, smoking line on the ground and on your car. A repair or rebuild fixes the holes. Native birds attack the drones and can bring them down. The tanks creep about looking for you. Cars catch fire and burn for a few seconds, but still drive. Ram a machine hard to blow it up. There is nobody in any of them, and no person or animal is ever hurt. An indestructible car is thrown around but never damaged. In Arcade Easy mode on Easy, nothing here does any damage.</li>
     <li>Loop the loop: line up on the arrows and hold the accelerator flat, all the way over. A car that is too slow falls off the top. A camper trailer has to come off first, or stay on the chicken track. In Arcade Easy mode it comes off by itself.</li>
     <li>If you get stuck on the test track, keep trying for a few seconds and a Get me free button comes up. It puts you on the easy way round. In a race or Arcade Easy mode it happens by itself if you don't tap it.</li>
     <li>The dirt pile there is loose. Tyres dig in, throw dirt and leave ruts, and every pass wears it down, for the whole race. Spinning on the spot digs you a hole. Back out and take a steady run.</li>
-    <li>Steering has its own setting under Game / Pause, from Gentle to Super quick. It covers tilt, the steering bar and keys.</li>
-    <li>Picture quality and a frames per second reading are under Game / Pause. Lower the quality if it is not smooth.</li>
-    <li>Pedals: right thumb accelerates, left thumb brakes. Slide higher for more pedal.</li>
-    <li>Steering: tilt the iPad like a wheel. Lock screen rotation first. However you hold it when you start is straight ahead. Tap Centre to set it again, or drag the bar to steer by finger. In a race it is set just before GO.</li>
+  </ul>
+  <h3>Your car’s own controls</h3>
+  <ul>
+    <li data-for="adv zrs">Bikes have no controls of their own. See Arcade Easy mode and bikes.</li>
     <li data-for="sahara">H4 to L4: stop, hold the brake, select N, then press and hold the L4/H4 dial and slide clockwise. Wait for the light to stop blinking, then select D.</li>
     <li data-for="sahara">Centre diff lock: works below 100 km/h. Use it on loose or slippery ground. Unlock it on hard ground, or the driveline winds up in turns.</li>
     <li data-for="sahara">S with − and + limits the highest gear. S1 in L4 gives the most engine braking downhill.</li>
@@ -512,27 +545,41 @@
     <li data-for="ev3 mazda2">The camper trailer is too heavy for this car, so it stays home.</li>
     <li data-for="ranger">Hill Descent: switch it on below 60 km/h, then take your feet off both pedals. It holds the speed you set with the brakes, and rests above 40 km/h.</li>
     <li data-for="ranger troopy">Traction control brakes a spinning wheel, also in 4L. Stability control turns itself off in 4L and comes back in 2H.</li>
+  </ul>
+  <h3>Tyres and lift</h3>
+  <ul>
+    <li>Tyres: stop, open Tyres and tap AIR DOWN for the track you are on. Lower PSI grips and floats better, but at road speed the tyres overheat, and below about 13 psi hard steering can pull one off its rim. AIR UP before sealed road. If you keep driving on a tyre that is off its rim, it comes right off and rolls away, and you need the spare.</li>
+    <li>Tyre size and lift: both are in My car. Green on the tyre slider fits now. Sliding into the amber part raises the car just enough. Lowering the lift swaps tyres that are too big for the biggest that fit. A tall car leans more, rolls sooner and takes longer to stop. In a race, everyone sees your tyres and lift.</li>
+    <li>Suspension lift goes up to 22 inches, under My car. The higher the car, the more easily it rolls over.</li>
+    <li>Tyres in Arcade Easy mode: tap Tyres to change the pressure as you drive. The right pressure for the ground gives the most grip and speed. Hard tyres spin and slide on soft ground, and soft tyres are slow and slide on the road. Under 12 psi, a hard slide can roll a tyre off its rim. You can keep going on the bare rim, or stop and tap Tyres to fit another. If you leave the pressure alone, the game picks the best one.</li>
+  </ul>
+  <h3>Trailer and winch</h3>
+  <ul>
     <li>Trailer: switch it on from the menu, and set its weight and packing in My car. It works its own brakes with your pedal. Leave more room to stop, swing wide so it does not cut the corner, and use low range on descents, because it pushes the car.</li>
     <li>Reversing the trailer: steer the opposite way to where you want the back of the trailer to go. Use small movements, slowly. If it folds past about 45 degrees, stop and pull forward to straighten it.</li>
     <li>Trailer sway: ease off, hold the wheel straight and do not brake hard. Weight packed at the back is the usual cause.</li>
     <li>Winch: stop, open the winch and tap a marked tree. Keep the engine running. Pull for 30 seconds, then rest for 30.</li>
-    <li>The wheel diagram shows green for grip, red for spinning, blue for in the air. A bar means traction control is braking that wheel.</li>
-    <li>Tyres: stop, open Tyres and tap AIR DOWN for the track you are on. Lower PSI grips and floats better, but at road speed the tyres overheat, and below about 13 psi hard steering can pull one off its rim. AIR UP before sealed road. If you keep driving on a tyre that is off its rim, it comes right off and rolls away, and you need the spare.</li>
-    <li>Tyre size and lift: both are in My car. Green on the tyre slider fits now. Sliding into the amber part raises the car just enough. Lowering the lift swaps tyres that are too big for the biggest that fit. A tall car leans more, rolls sooner and takes longer to stop. In a race, everyone sees your tyres and lift.</li>
-    <li>Tyres in Arcade Easy mode: tap Tyres to change the pressure as you drive. The right pressure for the ground gives the most grip and speed. Hard tyres spin and slide on soft ground, and soft tyres are slow and slide on the road. Under 12 psi, a hard slide can roll a tyre off its rim. You can keep going on the bare rim, or stop and tap Tyres to fit another. If you leave the pressure alone, the game picks the best one.</li>
-    <li>Suspension lift goes up to 22 inches, under My car. The higher the car, the more easily it rolls over.</li>
-    <li>Gauges: tap the speed panel to show or hide them. Red means ease off. The temperatures are approximate.</li>
-    <li>Keyboard: arrows or WASD, C camera, V wipers.</li>
-  </ol>
+  </ul>
+  <h3>Your data and backups</h3>
+  <ul>
+    <li>Your saved scenes, cars, settings and best laps are kept only on this device, in the browser. Deleting the Home Screen icon, clearing the browser's data or losing the device deletes them.</li>
+    <li>Backup, on the main menu, saves everything except best laps to a file, and restores it here or on another device. A restore replaces what is there.</li>
+  </ul>
+  <h3>Licences and terms</h3>
+  <ul>
+    <li>The 3D drawing is done by three.js, by the Three.js Authors, under the MIT licence.</li>
+    <li>The ground photos are from Poly Haven (polyhaven.com), CC0.</li>
+  </ul>
+  <div class="btns"><button class="alt" data-terms="vendor/three/LICENSE">three.js licence</button><button class="alt" data-terms>Terms of use</button></div>
   <p class="note">This teaches the sequence and the reasons. The physics is an approximation, so never use it to judge whether a real slope, river or recovery is safe. In real recoveries use a tree trunk protector, a rope damper and rated gear, and keep people clear.</p>
-  <div class="btns"><button class="go" id="helpOk">Done</button><button class="alt" data-terms>Terms of use</button></div>
+  <div id="helpBar"><button class="alt" data-to="helpMenu">☰ Menu</button><button class="alt" data-to="helpTop">↑ Top</button><button class="go" id="helpOk">Done</button></div>
 </div></div>
 
 <div id="rotate">Turn your phone sideways to drive. If nothing happens, turn off rotation lock.</div>
 
 <script type="module">
 import * as THREE from './vendor/three/three.module.min.js';
-const VERSION = '1.47.0';
+const VERSION = '1.48.0';
 const $ = id => document.getElementById(id);
 
 /* ---------- Showing that a tap is being worked on ---------- */
@@ -7877,6 +7924,8 @@ const hold = (id, k) => { const e = $(id), off = () => { inp[k] = false; e.class
 hold('wIn', 'wIn'); hold('wOut', 'wOut');
 function nextCam() { view.mode = (view.mode + 1) % (S.crazy ? CAMS.length : DRONE); view.daz = view.del = 0; view.snap = true; }
 const click = (id, f) => $(id).addEventListener('click', f);
+// Help's menu: a button for each heading, and a way back to it on each heading.
+document.querySelectorAll('#help h3').forEach((h, i) => { h.id = 'help' + i; $('helpMenu').insertAdjacentHTML('beforeend', `<button class="alt sm" data-to="${h.id}">${h.textContent}</button>`); h.insertAdjacentHTML('beforeend', '<button class="alt sm" data-to="helpMenu">☰ Menu</button>'); });
 // Browsers only send a click for a finger that is alone on the screen, so a held pedal would switch every other button off.
 // In the driving view, buttons work when the finger lands. Elsewhere, they still work if another finger is down.
 { const btn = e => e.target.closest && e.target.closest('button'), from = new Map();
@@ -8014,7 +8063,7 @@ $('diff').oninput = () => { S.level = +$('diff').value; save(); syncRows(); }; $
 $('crazyOn').onchange = e => { if (CAR.bike && !e.target.checked) return syncRows('The bike is ridden in Arcade Easy mode. To turn Arcade Easy mode off, pick a car.'); S.crazy = e.target.checked; forBike = false; view.mode = S.crazy ? DRONE : 0; save(); work('Changing the controls…', () => { newCar(); if (trackKey() !== built) loadTrack(); layout(); syncRows(S.crazy ? `Arcade Easy mode is on. Thumb on green to go and on red to brake, then reverse. Steer with the arrows, or turn on Tilt to steer. For an easy drive, set Arcade level to Easy. Nothing here is how a real car drives${S.trailer && !CAR.road ? '. The camper trailer comes too, and it breaks off if it rolls' : ''}.` : ''); }); }; $('towOn').onchange = e => { S.trailer = e.target.checked; save(); touch(); work('Changing vehicle…', () => { newCar(); syncRows(); }); }; for (const id of ['tiltOn', 'tiltOn2', 'rcTilt']) $(id).onchange = e => { const on = e.target.checked; S[S.crazy ? 'crazyTilt' : 'tilt'] = on; save(); tiltLive = true; if (on) startTilt().then(centreTilt); layout(); syncRows(); }; for (const id of ['coachOn', 'coachOn2']) $(id).onchange = e => { S.coach = e.target.checked; save(); syncRows(); };
 $('gfx').oninput = () => { $('gfxTxt').textContent = GFX[+$('gfx').value]; }; $('gfx').onchange = () => { S.gfx = +$('gfx').value; save(); work('Changing the picture quality…', () => { quality(); for (const t of T.trees) t.fall = 0; drawWorld(); poseCar(); syncRows(); }); }; $('fpsOn').onchange = e => { S.fps = e.target.checked; save(); syncRows(); };
 $('steerSens').oninput = () => { S.steerSens = +$('steerSens').value; save(); syncRows(); }; $('tiltRev').onchange = e => { S.tiltRev = e.target.checked; save(); }; $('vol').oninput = () => { S.vol = +$('vol').value; save(); syncRows(); if (master) master.gain.value = S.vol / 100; };
-click('goBtn', () => begin(false)); click('learnBtn', () => begin(true)); click('carBtn', () => open('mycar')); click('helpBtn', () => open('help')); click('helpOk', () => open('menu')); click('carOk', () => work('Changing vehicle…', () => { newCar(); if (RACE.joined) raceMe(); open('menu'); }));
+click('goBtn', () => begin(false)); click('learnBtn', () => begin(true)); click('carBtn', () => open('mycar')); click('helpBtn', () => open('help')); $('help').addEventListener('click', e => { const id = e.target.dataset.to; if (id) $(id).scrollIntoView(); }); click('helpOk', () => open('menu')); click('carOk', () => work('Changing vehicle…', () => { newCar(); if (RACE.joined) raceMe(); open('menu'); }));
 click('resBtn', resume); click('fixBtn', () => blown || rebuild ? resume() : work('Repairing…', () => { repair(); if (C.tl?.free) { C.tl = newTrailer(Math.atan2(C.R[2], C.R[8])); } fire = 0; resume(); say('must', CAR.bike ? 'The bike is repaired, and the old parts are cleared away.' : 'The car is repaired, and the old parts are cleared away.', 3); })); $('beastOn').onchange = e => { S.animals = e.target.checked; save(); buildHerds(); buildBirds(); fenceShow(); }; $('folkOn').onchange = e => { S.people = e.target.checked; save(); buildFolk(); }; $('dmgOn').onchange = e => { S.damage = e.target.checked; save(); toughShow(); }; $('gaugeOn').onchange = e => { S.gauges = e.target.checked; save(); layout(); }; click('zeroBtn', () => { centreTilt(); resume(); }); for (const id of ['midBtn', 'midBtn2']) click(id, () => { centreTilt(); if (id === 'midBtn2') tiltShow(true); say('must', 'This is now straight ahead.', 1.6); }); click('recBtn', () => { recover(); resume(); }); click('restBtn', () => begin(false)); click('quitBtn', () => RACE.on ? raceLeave() : toMenu()); 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!RACE.on) pause(); else if (RACE.local && mode === 'drive') raceMenu(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
 // Straight to the main menu. The drive is kept, so it can be picked up again until something else is chosen.
