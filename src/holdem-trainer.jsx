@@ -191,8 +191,7 @@ function recommend(eq, potOdds) {
 /* =========================================================================
    4. GAME CONSTANTS & BOT AI
    ========================================================================= */
-const VERSION = "v51";
-const LINK = { minHeight: 44, border: "none", background: "transparent", color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" };
+const VERSION = "v52";
 const STARTING_STACK = 500;
 const SMALL_BLIND = 25;
 const BIG_BLIND = 50;
@@ -1408,6 +1407,8 @@ function ToggleRow({ label, detail, on, onToggle }) {
 
 const SectionLabel = ({ children }) => <div style={{ fontSize: 12, letterSpacing: 1.2, opacity: .6, margin: "6px 0 -2px" }}>{children}</div>;
 
+const HEADER_BTN = { minHeight: 44, padding: "0 12px", borderRadius: 10, border: `2px solid ${COLORS.gold}`, background: "transparent", color: COLORS.gold, fontFamily: "inherit", fontSize: 15, fontWeight: "bold", cursor: "pointer", touchAction: "manipulation" };
+
 /** Full-screen settings: difficulty, game options, display options. */
 function SettingsOverlay({ settings, onChange, onClose, midHand }) {
   const preset = presetOf(settings);
@@ -1415,7 +1416,10 @@ function SettingsOverlay({ settings, onChange, onClose, midHand }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 50, overflowY: "auto", background: "radial-gradient(ellipse at center, #0f3d2e 0%, #0a2921 60%, #071a15 100%)", padding: "20px 12px" }}>
       <div style={{ maxWidth: 640, margin: "0 auto", display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ fontSize: 22, color: COLORS.gold, fontWeight: "bold" }}>Settings</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 22, color: COLORS.gold, fontWeight: "bold" }}>
+          Settings
+          <button data-help style={HEADER_BTN}>Help</button>
+        </div>
 
         <SectionLabel>DIFFICULTY</SectionLabel>
         <Segmented options={[{ value: "easy", label: "Easy" }, { value: "intermediate", label: "Intermediate" }]} value={preset} onChange={(v) => onChange(PRESETS[v])} />
@@ -1434,12 +1438,6 @@ function SettingsOverlay({ settings, onChange, onClose, midHand }) {
         <ToggleRow label="Coaching" detail="Explain button with advice and starting-hand tiers." on={settings.coach} onToggle={() => flip("coach")} />
 
         <div style={{ marginTop: 8 }}><BigButton onClick={onClose} label="Back to game" color={COLORS.gold} dark tall /></div>
-        <SectionLabel>LICENCE</SectionLabel>
-        <div style={{ textAlign: "center" }}>© 2026 Muz. Free to use at your own risk.</div>
-        <div style={{ display: "flex", justifyContent: "center", gap: 24 }}>
-          <button data-terms style={LINK}>Terms of use</button>
-          <button data-terms="vendor/react/LICENSE" style={LINK}>Made with React (MIT licence)</button>
-        </div>
       </div>
     </div>
   );
@@ -1556,7 +1554,6 @@ function PokerTrainer() {
   const playersTotal = PLAYER_ORDER.filter((id) => !players[id].eliminated).length;
   const scoreProps = { players, lastHandResult: state.lastHandResult };
   const threats = stage === "betting" ? boardThreats(board, you.hole) : [];
-  const headerBtn = { minHeight: 44, padding: "0 12px", borderRadius: 10, border: `2px solid ${COLORS.gold}`, background: "transparent", color: COLORS.gold, fontFamily: "inherit", fontSize: 15, fontWeight: "bold", cursor: "pointer", touchAction: "manipulation" };
 
   return (
     <div style={{ minHeight: "100vh", background: "radial-gradient(ellipse at center, #0f3d2e 0%, #0a2921 60%, #071a15 100%)", fontFamily: "Georgia, serif", color: "#f2e9d8", padding: "10px 8px" }}>
@@ -1574,10 +1571,10 @@ function PokerTrainer() {
             </div>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={() => setShowScores(true)} style={{ ...headerBtn, flex: 1 }}>Scores</button>
-            <button onClick={() => setShowHands(true)} style={{ ...headerBtn, flex: 1 }}>Hands</button>
-            <button onClick={() => setShowLast(true)} style={{ ...headerBtn, flex: 1.3, padding: "0 6px" }}>Last hand</button>
-            <button onClick={() => setShowSettings(true)} aria-label="Settings" style={{ ...headerBtn, padding: 0, width: 52, fontSize: 22 }}>⚙</button>
+            <button onClick={() => setShowScores(true)} style={{ ...HEADER_BTN, flex: 1 }}>Scores</button>
+            <button onClick={() => setShowHands(true)} style={{ ...HEADER_BTN, flex: 1 }}>Hands</button>
+            <button onClick={() => setShowLast(true)} style={{ ...HEADER_BTN, flex: 1.3, padding: "0 6px" }}>Last hand</button>
+            <button onClick={() => setShowSettings(true)} aria-label="Settings" style={{ ...HEADER_BTN, padding: 0, width: 52, fontSize: 22 }}>⚙</button>
           </div>
         </header>
 

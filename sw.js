@@ -3,9 +3,10 @@
 const CACHE = 'muz-simple-apps';
 const FILES = [
   './', 'btc-board.html', 'bass-trainer.html', 'holdem-trainer.html', 'muz-4x4.html',
-  'terms.js', '/muz-apps/terms.html', 'holdem-trainer.js',
+  'terms.js', 'help.js', '/muz-apps/terms.html', 'holdem-trainer.js',
   'vendor/react/react.js', 'vendor/react/LICENSE', 'vendor/three/three.module.min.js', 'vendor/three/LICENSE',
   ...['menu', 'btc-board', 'bass-trainer', 'holdem-trainer', 'muz-4x4'].map(name => `icons/${name}.png`),
+  ...['bass-trainer', 'bass-neck', 'bass-buttons', 'btc-board', 'btc-price', 'holdem-trainer', 'holdem-players', 'holdem-coach'].map(name => `help/${name}.jpg`),
   ...['clay', 'grass', 'litter', 'mud', 'pebbles', 'rock', 'sand', 'stony']
     .flatMap(name => [`textures/muz-4x4/${name}.jpg`, `textures/muz-4x4/${name}-n.jpg`]),
 ];
