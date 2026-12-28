@@ -107,7 +107,7 @@ body.focus .stage{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
-<div class="brand"><span class="ver">v23</span>
+<div class="brand"><span class="ver">v24</span>
   <div><p class="logo"><b>Muz</b> Bass Trainer</p><p id="title"></p></div>
   <div class="hbtns"><button class="gear" id="focusBtn" aria-label="Focus: show the neck only" aria-pressed="false"></button><button class="gear" id="modesBtn" aria-label="The 7 modes reference"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z" fill="#e8b04a" stroke="none"/><text x="7.4" y="15.4" text-anchor="middle" font-size="9" font-weight="900" fill="#20303a" stroke="none" font-family="Arial Black,Arial,sans-serif">M</text><text x="16.4" y="15.4" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" stroke="none" font-family="Arial Black,Arial,sans-serif">7</text></svg></button><button class="gear" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </div>
@@ -132,7 +132,7 @@ body.focus .stage{grid-template-columns:minmax(0,1fr)}
 </div>
 <div id="sheet" hidden>
   <div class="panel" role="dialog" aria-label="Settings">
-    <header><div><h1>Settings</h1><p class="note" style="margin:0">Saved on this device</p></div><button class="gear" id="closeSet">Done</button></header>
+    <header><div><h1>Settings</h1><p class="note" style="margin:0">Saved on this device</p></div><button class="gear" data-help>Help</button><button class="gear" id="closeSet">Done</button></header>
     <h2>Bass</h2>
     <div class="sgrid" style="grid-template-columns:1fr 1fr" id="strB"></div>
     <h2>Root finger</h2>
@@ -154,9 +154,6 @@ body.focus .stage{grid-template-columns:minmax(0,1fr)}
     </div>
     <p class="note">Tap a string letter above the nut to put the root on that string. Tap the neck to move the shape up or down.</p>
     <p class="note">Fingering is one finger per fret. The dashed box is the 4 frets under your hand; dashed notes are stretches. Open strings are never used.</p>
-    <h2>Licence</h2>
-    <p class="note" style="font-size:15px">© 2026 Muz. Free to use at your own risk.</p>
-    <button class="gear" data-terms>Terms of use</button>
   </div>
 </div>
 
@@ -537,6 +534,64 @@ window.__fing=(root,scale,rs,oct2)=>{const keep={...st};Object.assign(st,{root,s
 render();
 }
 </script>
+<template id="help">
+  <p>Shows scales, modes and chord tones on a bass neck, with fingering.</p>
+  <img src="help/bass-trainer.jpg" alt="A minor pentatonic with fingering">
+  <nav></nav>
+  <h3>Benefits</h3>
+  <ul>
+    <li>See the whole neck at once.</li>
+    <li>Learn which finger to use, not only the notes.</li>
+    <li>Works with no internet once you have opened it.</li>
+  </ul>
+  <h3>Features</h3>
+  <ul>
+    <li>All twelve keys, on a 4 or 5-string bass</li>
+    <li>Scales, modes and arpeggios</li>
+    <li>A second scale laid over the first</li>
+    <li>The seven modes side by side</li>
+  </ul>
+  <h3>Setup</h3>
+  <p>There is no account and nothing to set up.</p>
+  <p data-install></p>
+  <h3>Your data</h3>
+  <ul>
+    <li>Your settings and the last scale you looked at are kept in this browser, on this device only. Nothing you choose is sent anywhere.</li>
+    <li>There is no backup. Clearing your browser’s data, removing the app or losing the device resets them, and you just pick them again.</li>
+    <li>The lettering comes from Google Fonts, so Google sees your internet address, but nothing you do here.</li>
+  </ul>
+  <h3>Pick a scale</h3>
+  <ol>
+    <li>Tap a key on the left.</li>
+    <li>Tap a scale on the right. <b>Modes</b>, <b>Other</b> and <b>Arps</b> open more of them.</li>
+    <li>Tap a string letter above the neck to put the root on that string.</li>
+    <li>Tap the neck to move the shape up or down.</li>
+  </ol>
+  <h3>Read the neck</h3>
+  <img src="help/bass-neck.jpg" alt="Close-up of the neck, with coloured dots and finger numbers">
+  <ul>
+    <li><b>Red</b> is the root, <b>blue</b> is a chord tone and <b>black</b> is any other scale note.</li>
+    <li>The small number beside a dot is the finger to use. A dashed ring is a stretch.</li>
+    <li>Open strings are never used, so every shape can move to another key.</li>
+  </ul>
+  <h3>Change the view</h3>
+  <img src="help/bass-buttons.jpg" alt="The Arrows, Fingers, Chords and Range buttons">
+  <ul>
+    <li><b>Arrows</b> show the order to play the notes. A gold wavy line is a slide.</li>
+    <li><b>Fingers</b> shows or hides the finger numbers.</li>
+    <li><b>Chords</b> makes the chord tones stand out.</li>
+    <li><b>Range</b> runs up to the top string. Turn it off to stay in one hand position.</li>
+    <li><b>Overlay</b> puts a teal ring around the notes of a second scale.</li>
+    <li>The <b>magnifying glass</b> at the top shows the neck only.</li>
+    <li>The <b>round M button</b> shows the seven modes in your key, from bright to dark.</li>
+    <li>The <b>gear</b> holds the rest: strings, starting finger, dot labels, frets and note names.</li>
+  </ul>
+  <h3>Licences</h3>
+  <p>© 2026 Muz. Free to use at your own risk.</p>
+  <p><button data-terms>Terms of use</button></p>
+  <p>Lettering: Inter, from Google Fonts (Open Font Licence).</p>
+</template>
 <script src="terms.js"></script>
+<script src="help.js"></script>
 </body>
 </html>

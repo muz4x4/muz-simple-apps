@@ -134,7 +134,7 @@
 
   <footer>
     <span id="lastUpdated">Not yet updated</span>
-    <span id="buildStamp">build 2026-12-28-e</span>
+    <span id="buildStamp">build 2026-12-28-f</span>
   </footer>
 </div>
 
@@ -177,8 +177,7 @@
     </div>
   </div>
 
-  <div class="field"><label>Licence</label>© 2026 Muz. Free to use at your own risk.</div>
-  <button class="btn-ghost" data-terms>Terms of use</button>
+  <button class="btn-ghost" style="color:var(--ink)" data-help>Help</button>
   <button class="btn-ghost" id="closeDrawer">Close</button>
   <div class="status-line" id="storageStatus"></div>
 </div>
@@ -641,6 +640,51 @@ loadSettings();
 resetToFastPoll();
 fetchSparkline();
 </script>
+<template id="help">
+  <p>Full-screen Bitcoin price and chart, in US or Australian dollars.</p>
+  <img src="help/btc-board.jpg" alt="The last 24 hours, with made-up prices">
+  <nav></nav>
+  <h3>Benefits</h3>
+  <ul>
+    <li>Easy to read from across the room.</li>
+    <li>Keeps itself up to date, and asks the device to keep its screen on.</li>
+  </ul>
+  <h3>Features</h3>
+  <ul>
+    <li>US or Australian dollars</li>
+    <li>Charts from one hour to one year, with the high and low marked</li>
+    <li>Can go dark overnight</li>
+    <li>An LED sign look</li>
+  </ul>
+  <h3>Setup</h3>
+  <p>There is no account and nothing to set up.</p>
+  <p data-install></p>
+  <h3>Your data</h3>
+  <ul>
+    <li>Your settings are kept in this browser, on this device only. So is your CoinGecko key, if you use one.</li>
+    <li>The app asks CoinGecko for the Bitcoin price, so CoinGecko sees your internet address, and your key if you use one.</li>
+    <li>There is no backup. Clearing your browser’s data, removing the app or losing the device resets them.</li>
+    <li>The lettering comes from Google Fonts, so Google sees your internet address, but nothing you do here.</li>
+  </ul>
+  <h3>Read the board</h3>
+  <img src="help/btc-price.jpg" alt="Close-up of the price, the change and the range buttons">
+  <ul>
+    <li>The blue line under the price runs down to the next check. New prices come about once a minute.</li>
+    <li>Tap <b>1H</b>, <b>24H</b>, <b>7D</b>, <b>30D</b> or <b>1Y</b> to change the chart. The percentage is the change over that time. On the three longer charts, tap again for the latest.</li>
+    <li>With no internet, it says that the price is old. Prices can be wrong or late, and nothing here is financial advice.</li>
+  </ul>
+  <h3>Settings</h3>
+  <ul>
+    <li>Tap the <b>gear</b> to change the currency or the look.</li>
+    <li><b>Overnight screen-off</b> turns the board black between two times. Tap it to see the price for five seconds. The screen itself stays on.</li>
+    <li>A <b>CoinGecko key</b> is only needed if prices often fail to load. It is free from CoinGecko.</li>
+  </ul>
+  <h3>Licences</h3>
+  <p>© 2026 Muz. Free to use at your own risk.</p>
+  <p><button data-terms>Terms of use</button></p>
+  <p>Prices: CoinGecko. Lettering: Roboto Mono, Space Grotesk and Silkscreen, from Google Fonts.</p>
+</template>
 <script src="terms.js"></script>
+<script src="help.js"></script>
 </body>
 </html>

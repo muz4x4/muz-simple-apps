@@ -28,6 +28,59 @@
 
 <script src="vendor/react/react.js"></script>
 <script src="holdem-trainer.js"></script>
+<template id="help">
+  <p>Practise Texas hold’em against three computer players, with coaching.</p>
+  <img src="help/holdem-trainer.jpg" alt="Fold, call or raise">
+  <nav></nav>
+  <h3>Benefits</h3>
+  <ul>
+    <li>Learn without losing money. It uses play chips only.</li>
+    <li>Ask for advice only when you want it.</li>
+    <li>Works with no internet once you have opened it.</li>
+  </ul>
+  <h3>Features</h3>
+  <ul>
+    <li>Three computer players</li>
+    <li>Advice and starting-hand tiers</li>
+    <li>Warnings about hands that could beat yours</li>
+    <li>Look back at the last hand</li>
+    <li>Easy or Intermediate, or your own mix</li>
+  </ul>
+  <h3>Setup</h3>
+  <p>There is no account and nothing to set up.</p>
+  <p data-install></p>
+  <h3>Your data</h3>
+  <ul>
+    <li>Only your settings are kept, in this browser on this device. Nothing is sent anywhere.</li>
+    <li>Chips and scores are not saved. Closing the app starts a new game.</li>
+    <li>There is no backup. Clearing your browser’s data, removing the app or losing the device resets your settings.</li>
+  </ul>
+  <h3>Play a hand</h3>
+  <img src="help/holdem-players.jpg" alt="Close-up of the four players and their chips">
+  <ol>
+    <li>Everyone starts with 500 chips. Tap <b>Deal Hand</b>.</li>
+    <li>Tap <b>Fold</b>, <b>Check</b> or <b>Call</b>, or raise by 50 or 100. Each button says what it costs.</li>
+    <li>The best five cards from your two and the five shared ones win the pot.</li>
+    <li><b>D</b> is the dealer. <b>SB</b> and <b>BB</b> are the small and big blinds, 25 and 50 chips that two players must put in.</li>
+  </ol>
+  <h3>Get coaching</h3>
+  <img src="help/holdem-coach.jpg" alt="Close-up of the coaching advice and the starting-hand tiers">
+  <ul>
+    <li>Tap <b>Explain</b> to see what to do, and why. It updates after each move.</li>
+    <li>The tiers show how good your first two cards are.</li>
+    <li>The advice is a guide worked out from the odds. It doesn’t read the other players.</li>
+  </ul>
+  <h3>Other buttons</h3>
+  <ul>
+    <li><b>Scores</b> shows who has what, <b>Hands</b> ranks every poker hand, and <b>Last hand</b> shows how it ended.</li>
+    <li>The <b>gear</b> sets how hard the game is. Intermediate adds full betting rounds, different player styles and bluffing.</li>
+  </ul>
+  <h3>Licences</h3>
+  <p>© 2026 Muz. Free to use at your own risk.</p>
+  <p><button data-terms>Terms of use</button></p>
+  <p>Made with React (MIT licence). <button data-terms="vendor/react/LICENSE">React licence</button></p>
+</template>
 <script src="terms.js"></script>
+<script src="help.js"></script>
 </body>
 </html>
