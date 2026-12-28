@@ -17,7 +17,9 @@ Settings are saved in the browser on your own device.
 
 Once opened with the internet, the pages also open without it, such as in aeroplane mode. Bitcoin prices and racing friends still need it.
 
-## Licences
+## Copyright and licences
+
+© 2026 Muz. All rights reserved. Provided as is, with no warranty. The [terms](https://muz4x4.github.io/muz-apps/terms.html) let you copy `relay/` to run your own races.
 
 `vendor/react/` is [React](https://react.dev), MIT licence. See `vendor/react/LICENSE`.
 

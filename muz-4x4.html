@@ -364,6 +364,7 @@
   <p class="note" id="menuNote" role="status"></p>
   <div class="row"><label for="sceneName">Save this scene</label><input id="sceneName" type="text" maxlength="40" autocomplete="off"><button class="alt sm" id="saveScene">Save</button></div>
   <div id="sceneBox"><h3 class="lab">Saved scenes</h3><div id="scenes"></div></div>
+  <p class="note" style="font-size:15px">© 2026 Muz. Free to use at your own risk. <button data-terms style="min-height:44px;font:inherit;text-decoration:underline">Terms</button></p>
 </div></div>
 
 <div id="pause" class="sheet" hidden><div class="inner mid">
@@ -570,6 +571,7 @@
     <li>The 3D drawing is done by three.js, by the Three.js Authors, under the MIT licence.</li>
     <li>The ground photos are from Poly Haven (polyhaven.com), CC0.</li>
   </ul>
+  <p class="note" style="font-size:15px">© 2026 Muz. Free to use at your own risk.</p>
   <div class="btns"><button class="alt" data-terms="vendor/three/LICENSE">three.js licence</button><button class="alt" data-terms>Terms of use</button></div>
   <p class="note">This teaches the sequence and the reasons. The physics is an approximation, so never use it to judge whether a real slope, river or recovery is safe. In real recoveries use a tree trunk protector, a rope damper and rated gear, and keep people clear.</p>
   <div id="helpBar"><button class="alt" data-to="helpMenu">☰ Menu</button><button class="alt" data-to="helpTop">↑ Top</button><button class="go" id="helpOk">Done</button></div>
@@ -579,7 +581,7 @@
 
 <script type="module">
 import * as THREE from './vendor/three/three.module.min.js';
-const VERSION = '1.48.1';
+const VERSION = '1.48.2';
 const $ = id => document.getElementById(id);
 
 /* ---------- Showing that a tap is being worked on ---------- */
