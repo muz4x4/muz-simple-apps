@@ -191,7 +191,7 @@ function recommend(eq, potOdds) {
 /* =========================================================================
    4. GAME CONSTANTS & BOT AI
    ========================================================================= */
-const VERSION = "v49";
+const VERSION = "v50";
 const LINK = { minHeight: 44, border: "none", background: "transparent", color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" };
 const STARTING_STACK = 500;
 const SMALL_BLIND = 25;

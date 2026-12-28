@@ -134,7 +134,7 @@
 
   <footer>
     <span id="lastUpdated">Not yet updated</span>
-    <span id="buildStamp">build 2026-12-28-c</span>
+    <span id="buildStamp">build 2026-12-28-d</span>
   </footer>
 </div>
 
@@ -346,6 +346,7 @@ async function tick(){
     lastKnownPrice = priceNow;
 
     document.getElementById('heroPrice').textContent = fmtMoney(priceNow, vs);
+    document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-AU',{hour12:false});
     document.getElementById('heroSub').textContent = 'ok ' + new Date().toLocaleTimeString('en-AU',{hour12:false});
 
     if(isLiveGraphRange() && lastSparkPoints.length){
@@ -360,9 +361,8 @@ async function tick(){
       drawSparkline(lastSparkPoints);
     }
   }catch(e){
-    document.getElementById('heroSub').textContent = 'ERROR: ' + e.message;
+    document.getElementById('heroSub').textContent = navigator.onLine ? 'ERROR: ' + e.message : lastKnownPrice === null ? 'Offline. Prices need the internet.' : 'Offline. This is an old price.';
   }
-  document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-AU',{hour12:false});
 }
 
 async function fetchSparkline(){
