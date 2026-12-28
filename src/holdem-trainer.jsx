@@ -191,7 +191,7 @@ function recommend(eq, potOdds) {
 /* =========================================================================
    4. GAME CONSTANTS & BOT AI
    ========================================================================= */
-const VERSION = "v50";
+const VERSION = "v51";
 const LINK = { minHeight: 44, border: "none", background: "transparent", color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" };
 const STARTING_STACK = 500;
 const SMALL_BLIND = 25;
@@ -1434,6 +1434,8 @@ function SettingsOverlay({ settings, onChange, onClose, midHand }) {
         <ToggleRow label="Coaching" detail="Explain button with advice and starting-hand tiers." on={settings.coach} onToggle={() => flip("coach")} />
 
         <div style={{ marginTop: 8 }}><BigButton onClick={onClose} label="Back to game" color={COLORS.gold} dark tall /></div>
+        <SectionLabel>LICENCE</SectionLabel>
+        <div style={{ textAlign: "center" }}>© 2026 Muz. Free to use at your own risk.</div>
         <div style={{ display: "flex", justifyContent: "center", gap: 24 }}>
           <button data-terms style={LINK}>Terms of use</button>
           <button data-terms="vendor/react/LICENSE" style={LINK}>Made with React (MIT licence)</button>
