@@ -134,7 +134,7 @@
 
   <footer>
     <span id="lastUpdated">Not yet updated</span>
-    <span id="buildStamp">build 2026-12-28-f</span>
+    <span id="buildStamp">build 2026-12-28-g</span>
   </footer>
 </div>
 
@@ -325,7 +325,7 @@ const RANGE_WINDOW_MS = { '1h':3600*1000, '1':86400*1000 };
 const MAX_POINTS = 400;
 // Only 1H and 24H are live-updated between full chart refetches — on
 // longer ranges a single new point wouldn't move the line enough to
-// notice, so it's wasted work; those just refresh every 5 minutes.
+// notice, so it's wasted work. Every range is refetched in full by refreshChart.
 function isLiveGraphRange(){ return settings.chartRange === '1h' || settings.chartRange === '1'; }
 
 async function tick(){
@@ -365,7 +365,10 @@ async function tick(){
   }
 }
 
+let chartKey = ''; // the currency and range that the chart on screen is for
 async function fetchSparkline(){
+  const key = settings.currency + settings.chartRange;
+  let points;
   try{
     let url;
     if(settings.chartRange === '1h'){
@@ -377,10 +380,20 @@ async function fetchSparkline(){
     if(settings.cgApiKey) url += `&x_cg_demo_api_key=${encodeURIComponent(settings.cgApiKey)}`;
     const res = await fetch(url);
     const data = await res.json();
-    lastSparkPoints = data.prices || [];
-    drawSparkline(lastSparkPoints);
-  }catch(e){ console.error('sparkline failed', e); }
+    if(!data.prices) throw new Error('bad response');
+    points = data.prices;
+  }catch(e){
+    console.error('sparkline failed', e);
+    if(key === chartKey) return; // a failed refresh keeps the chart it had
+    points = [];
+  }
+  if(key !== settings.currency + settings.chartRange) return; // another range was picked while this one loaded
+  chartKey = key;
+  lastSparkPoints = points;
+  drawSparkline(points);
 }
+function refreshChart(){ if(!wasAsleep) fetchSparkline(); }
+setInterval(refreshChart, 5*60*1000);
 
 // ============================================================
 // GRAPH: tick alignment (clean calendar boundaries, count 4-8 by width)
@@ -507,6 +520,8 @@ function drawSparkline(points){
     linePathEl.setAttribute('d','');
     maxLabel.classList.remove('show');
     minLabel.classList.remove('show');
+    document.getElementById('sparkLabel').textContent = 'Chart not available. Trying again soon.';
+    document.getElementById('heroChange').textContent = '';
     return;
   }
 
@@ -631,7 +646,7 @@ async function requestWakeLock(){
   try{ if('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); }
   catch(e){}
 }
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') requestWakeLock(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ requestWakeLock(); refreshChart(); } });
 requestWakeLock();
 
 window.addEventListener('resize', ()=>{ if(lastSparkPoints.length >= 2) drawSparkline(lastSparkPoints); });
@@ -670,7 +685,7 @@ fetchSparkline();
   <img src="help/btc-price.jpg" alt="Close-up of the price, the change and the range buttons">
   <ul>
     <li>The blue line under the price runs down to the next check. New prices come about once a minute.</li>
-    <li>Tap <b>1H</b>, <b>24H</b>, <b>7D</b>, <b>30D</b> or <b>1Y</b> to change the chart. The percentage is the change over that time. On the three longer charts, tap again for the latest.</li>
+    <li>Tap <b>1H</b>, <b>24H</b>, <b>7D</b>, <b>30D</b> or <b>1Y</b> to change the chart. The percentage is the change over that time. The chart refreshes every five minutes.</li>
     <li>With no internet, it says that the price is old. Prices can be wrong or late, and nothing here is financial advice.</li>
   </ul>
   <h3>Settings</h3>
