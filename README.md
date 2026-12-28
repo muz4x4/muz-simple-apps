@@ -15,6 +15,8 @@ On iPhone or iPad, open a page in Safari, then choose **Share → Add to Home Sc
 
 Settings are saved in the browser on your own device.
 
+Once opened with the internet, the pages also open without it, such as in aeroplane mode. Bitcoin prices and racing friends still need it.
+
 ## Licences
 
 `vendor/react/` is [React](https://react.dev), MIT licence. See `vendor/react/LICENSE`.

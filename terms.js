@@ -1,3 +1,6 @@
+// Lets every page here open with no internet: see sw.js.
+navigator.serviceWorker?.register('sw.js').catch(() => {});
+
 // Shows the terms of use on top of the page, for any button marked data-terms, or the licence file that it
 // names. These pages have no web app manifest, so a link opened from a Home Screen icon could leave no way back.
 addEventListener('click', async e => {
