@@ -190,8 +190,8 @@
   #menu{background:linear-gradient(90deg,rgba(18,21,23,.94) 0,rgba(18,21,23,.86) 52%,rgba(18,21,23,.25) 100%)}
   .inner{max-width:620px}
   .inner.mid{margin:0 auto}
-  #helpMenu{display:flex;flex-wrap:wrap;gap:8px}#helpMenu button,#help h3 button,#helpBar button{min-height:44px;padding:0 14px;font-size:15px}
-  #help h3{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px;font-size:19px}
+  #helpMenu{display:flex;flex-wrap:wrap;gap:8px}#helpMenu button,#helpBar button{min-height:44px;padding:0 14px;font-size:15px}
+  #help h3{margin:22px 0 8px;font-size:19px}
   #helpBar{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;margin-top:14px}#helpBar button{box-shadow:0 4px 14px rgba(0,0,0,.6)}
   h1{font-size:40px;line-height:1;letter-spacing:-.02em;font-weight:800}
   h2{font-size:24px;margin-bottom:10px}
@@ -7926,7 +7926,7 @@ hold('wIn', 'wIn'); hold('wOut', 'wOut');
 function nextCam() { view.mode = (view.mode + 1) % (S.crazy ? CAMS.length : DRONE); view.daz = view.del = 0; view.snap = true; }
 const click = (id, f) => $(id).addEventListener('click', f);
 // Help's menu: a button for each heading, and a way back to it on each heading.
-document.querySelectorAll('#help h3').forEach((h, i) => { h.id = 'help' + i; $('helpMenu').insertAdjacentHTML('beforeend', `<button class="alt sm" data-to="${h.id}">${h.textContent}</button>`); h.insertAdjacentHTML('beforeend', '<button class="alt sm" data-to="helpMenu">☰ Menu</button>'); });
+document.querySelectorAll('#help h3').forEach((h, i) => { h.id = 'help' + i; $('helpMenu').insertAdjacentHTML('beforeend', `<button class="alt sm" data-to="${h.id}">${h.textContent}</button>`); });
 // Browsers only send a click for a finger that is alone on the screen, so a held pedal would switch every other button off.
 // In the driving view, buttons work when the finger lands. Elsewhere, they still work if another finger is down.
 { const btn = e => e.target.closest && e.target.closest('button'), from = new Map();
