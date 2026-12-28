@@ -38,7 +38,7 @@ try {
     localStorage.setItem(openedKey, '1');
     const line = document.createElement('p');
     line.style.cssText = 'position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;margin:0;padding:2px 14px;border-radius:12px;background:#1d232c;color:#f1f3f5;white-space:nowrap;font:15px sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)';
-    line.innerHTML = 'Use at your own risk. <button data-terms style="min-height:44px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline">Terms</button>';
+    line.innerHTML = '© 2026 Muz. Free to use<br>at your own risk. <button data-terms style="min-height:44px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline">Terms</button>';
     document.body.append(line);
     setTimeout(() => line.remove(), 15000);
   }

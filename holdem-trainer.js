@@ -1330,6 +1330,7 @@ function SettingsOverlay({ settings, onChange, onClose, midHand }) {
             React.createElement(ToggleRow, { label: "Coaching", detail: "Explain button with advice and starting-hand tiers.", on: settings.coach, onToggle: () => flip("coach") }),
             React.createElement("div", { style: { marginTop: 8 } },
                 React.createElement(BigButton, { onClick: onClose, label: "Back to game", color: COLORS.gold, dark: true, tall: true })),
+            React.createElement(SectionLabel, null, "LICENCE"),
             React.createElement("div", { style: { textAlign: "center" } }, "\u00A9 2026 Muz. Free to use at your own risk."),
             React.createElement("div", { style: { display: "flex", justifyContent: "center", gap: 24 } },
                 React.createElement("button", { "data-terms": true, style: LINK }, "Terms of use"),

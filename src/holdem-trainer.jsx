@@ -1434,6 +1434,7 @@ function SettingsOverlay({ settings, onChange, onClose, midHand }) {
         <ToggleRow label="Coaching" detail="Explain button with advice and starting-hand tiers." on={settings.coach} onToggle={() => flip("coach")} />
 
         <div style={{ marginTop: 8 }}><BigButton onClick={onClose} label="Back to game" color={COLORS.gold} dark tall /></div>
+        <SectionLabel>LICENCE</SectionLabel>
         <div style={{ textAlign: "center" }}>© 2026 Muz. Free to use at your own risk.</div>
         <div style={{ display: "flex", justifyContent: "center", gap: 24 }}>
           <button data-terms style={LINK}>Terms of use</button>
