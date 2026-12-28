@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pickle">
+<link rel="icon" href="icons/pickle.png">
+<link rel="apple-touch-icon" href="icons/pickle.png">
+<title>Pickle</title>
+<style>
+  :root{--bg:#14211b;--card:#1f3028;--line:#33493e;--text:#f3f6ec;--soft:#a9bcaf;--ink:#14211b;--c:#8fc33a}
+  *{box-sizing:border-box;margin:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+  main{max-width:1080px;margin:0 auto}
+  button,input{font:inherit;color:inherit}
+  button{border:0;background:none;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:active{transform:scale(.96);filter:brightness(1.15)}
+  button:disabled{opacity:.35;cursor:default}
+  :focus-visible{outline:3px solid var(--text);outline-offset:2px}
+  header{display:flex;align-items:center;gap:6px;margin-bottom:16px}
+  h1{font-size:30px;line-height:1.1;flex:1;min-width:0;overflow-wrap:anywhere}
+  h1 small{font-size:13px;font-weight:400;color:var(--soft)}
+  h2{font-size:22px}
+  .icon{font-size:22px;border-radius:14px;background:var(--card);flex:none}
+  .logo{width:44px;height:44px;flex:none}
+  .main{background:var(--c);color:var(--ink);font-weight:700;border-radius:18px;padding:0 22px}
+  .plain{background:var(--card);border-radius:18px;padding:0 18px}
+  .soft{color:var(--soft)}
+
+  .demo{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:4px 4px 4px 16px;border-radius:16px;background:#f2bd2c;color:var(--ink)}.demo b{flex:1}.demo button{padding:0 12px;border-radius:12px;background:rgba(20,33,27,.16);font-weight:600}
+
+  .tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+  .tile{background:var(--c);color:var(--ink);border-radius:26px;padding:16px;text-align:left;min-height:172px;display:flex;flex-direction:column}
+  .tile i{font-size:58px;line-height:1.1;font-style:normal;flex:1}
+  .tile b{font-size:20px;line-height:1.15;overflow-wrap:anywhere}
+  .tile span{font-size:15px}
+  .new{background:none;border:2px dashed var(--line);color:var(--soft);align-items:center;justify-content:center;font-size:18px}
+  .empty{text-align:center;padding:5vh 0 28px}
+  .empty svg{width:130px;height:150px}
+  .empty p{max-width:420px;margin:8px auto 18px}
+
+  .list{display:grid;gap:16px}
+  @media (min-width:800px){.list{grid-template-columns:3fr 2fr;align-items:start}.list aside{order:1;position:sticky;top:20px}}
+  aside{background:var(--card);border-radius:26px;padding:16px;display:grid;gap:12px;text-align:center}
+  aside .main{min-height:76px;font-size:26px}
+  .now{font-size:27px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  ul{list-style:none;padding:0}
+  li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+  li input{flex:1;min-width:0;height:52px;background:none;border:0;padding:0 6px}
+  .tick span{display:block;width:30px;height:30px;margin:auto;border:2.5px solid var(--c);border-radius:50%;line-height:25px;font-size:14px;font-weight:700}
+  .done .tick span{background:var(--c);color:var(--ink)}
+  .done input{text-decoration:line-through;color:var(--soft)}
+  .now-item input{font-weight:700;color:var(--c)}
+  .add{display:flex;gap:10px;margin-bottom:6px}
+  .field{width:100%;min-width:0;height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+  summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--soft)}
+  summary::before{content:"›";font-size:24px;transition:transform .15s}
+  [open]>summary::before{transform:rotate(90deg)}
+
+  dialog{border:0;padding:0;color:var(--text);background:var(--bg)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  #sheet{width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px - env(safe-area-inset-top));margin:auto;border-radius:26px;padding:18px;overflow:auto}
+  #sheet>*+*{margin-top:14px}
+  .bar{display:flex;align-items:center;gap:10px}.bar h2{flex:1}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+  .chips button{height:54px;font-size:30px;border-radius:16px;background:var(--card);line-height:1}
+  .ways{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .ways button{background:var(--card);border-radius:20px;padding:12px 8px;line-height:1.25}
+  .ways i{display:block;font-size:42px;font-style:normal;line-height:1.2}
+  .ways span{display:block;font-size:14px;color:var(--soft)}
+  .names{display:flex;flex-wrap:wrap;gap:8px}
+  .on{box-shadow:0 0 0 3px var(--text)}
+  .help h3{margin:16px 0 4px}.help li{display:list-item;border:0;margin-left:20px;list-style:disc}
+
+  #stage{width:100%;height:100%;max-width:none;max-height:none;overflow:hidden}
+  #stage canvas{position:absolute;inset:0;width:100%;height:100%}
+  #title{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:24px;font-weight:700}
+  #skip,#back{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));right:calc(16px + env(safe-area-inset-right))}#back{right:auto;left:calc(16px + env(safe-area-inset-left))}
+  #key{position:absolute;padding:0;left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));top:calc(56px + env(safe-area-inset-top));height:112px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:2px 12px;font-size:15px}
+  #key li{border:0;gap:7px;min-width:0}#key span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#key b{flex:none;min-width:24px;height:24px;border-radius:12px;color:var(--ink);text-align:center}
+  @media (min-aspect-ratio:1/1){#key{right:auto;width:22vw;height:auto;bottom:80px;grid-template-columns:1fr;gap:6px}#title{text-align:left;left:calc(16px + env(safe-area-inset-left))}#ask{left:auto;right:calc(16px + env(safe-area-inset-right));max-width:20vw}#ask b{padding:10px 14px;font-size:clamp(17px,2vw,24px)}}
+  #ask{position:absolute;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));text-align:center;font-size:18px;pointer-events:none}#ask b{display:inline-block;padding:10px 24px;border-radius:18px;background:var(--c);color:var(--ink);font-size:24px;animation:beat .7s ease-in-out infinite alternate}#ask span{display:block;margin-top:6px}
+  #win{position:absolute;inset:0;overflow:hidden;background:var(--c);color:var(--ink);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:14px;animation:pop .35s ease-out}
+  #win::before{content:"";position:absolute;inset:-60vmax;background:repeating-conic-gradient(rgba(255,255,255,.2) 0 12deg,transparent 12deg 24deg);animation:turn 40s linear infinite}
+  #win>*{position:relative}
+  #win svg{width:min(34vw,24vh);height:min(38vw,27vh);animation:hop .5s ease-in-out infinite alternate}
+  #win h2{font-size:clamp(34px,8vmin,76px);line-height:1.05;max-width:min(88vw,900px);overflow-wrap:anywhere}
+  #win p{font-size:20px;font-weight:600}
+  #win div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+  #win button{background:rgba(20,33,27,.14);border-radius:18px;padding:0 20px;min-height:54px;font-weight:600}
+  #win button:first-child{background:var(--ink);color:var(--text);flex:1 0 100%;font-size:21px;min-height:62px}
+  #stage #bits{pointer-events:none}
+  [hidden]{display:none!important}
+  @keyframes pop{from{opacity:0;transform:scale(.7)}}
+  @keyframes turn{to{transform:rotate(1turn)}}
+  @keyframes beat{to{transform:scale(1.08)}}
+  @keyframes hop{from{transform:rotate(-7deg)}to{transform:translateY(-12px) rotate(7deg)}}
+  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--text);color:var(--ink);border-radius:16px;padding:12px 18px;font-weight:600;z-index:9}
+  @media (prefers-reduced-motion:reduce){#win::before,#win svg,#win,#ask b{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pickle" viewBox="0 0 120 140">
+  <g fill="none" stroke="#3f6d1c" stroke-width="7" stroke-linecap="round"><path d="M31 78Q12 70 8 48M89 74q17-10 20-30M48 122v14M71 122v14"/></g>
+  <path d="M60 6c25 0 33 24 32 58s-7 62-32 62-33-28-33-62S35 6 60 6Z" fill="#7cb52f"/>
+  <path d="M72 9c14 8 20 27 20 55 0 34-7 62-32 62-5 0-9-1-13-3 22-3 29-26 30-57 1-25-1-44-5-57Z" fill="#5f9723"/>
+  <g fill="#a8d65a"><circle cx="45" cy="24" r="4"/><circle cx="66" cy="18" r="3"/><circle cx="38" cy="88" r="4"/><circle cx="55" cy="108" r="4"/><circle cx="74" cy="98" r="3"/><circle cx="80" cy="34" r="3"/></g>
+  <circle cx="47" cy="50" r="10" fill="#fff"/><circle cx="72" cy="50" r="10" fill="#fff"/><circle cx="49" cy="51" r="5" fill="#14211b"/><circle cx="70" cy="51" r="5" fill="#14211b"/>
+  <path d="M43 67q17 20 33 0Z" fill="#14211b"/><path d="M52 75q8 4 15 0-7-6-15 0Z" fill="#f0604d"/>
+</symbol></svg>
+<main></main>
+<dialog id="sheet"></dialog>
+<dialog id="stage"><canvas id="show"></canvas><div id="title"></div><ol id="key"></ol><div id="ask"></div><button id="back" class="plain" data-do="stop">Back</button><button id="skip" class="plain">Skip</button><div id="win" aria-live="assertive" hidden></div><canvas id="bits"></canvas></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const VERSION = '0.1.0';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, ch => '&#' + ch.charCodeAt() + ';');
+const PICKLE = '<svg aria-hidden="true"><use href="#pickle"/></svg>';
+const random = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+
+// ---------- Choices ----------
+const COLOURS = { Gherkin: '#8fc33a', Mustard: '#f2bd2c', Carrot: '#f58a3c', Chilli: '#f4705d', Beetroot: '#ea74a4', Cabbage: '#b096f0', Berry: '#62b6f2', Mint: '#4fcaa6' };
+const PAINT = Object.values(COLOURS);
+// Each picture, then the starts of words that suggest it.
+const PICTURES = `🧹 clean sweep tidy house inside chore|🧽 wash scrub bathroom shower dish oven|🧺 laundry cloth iron fold|🛏️ bed bedroom sheet|🍳 cook kitchen breakfast|🍽️ dinner eat restaurant meal lunch|🛒 shop buy grocer|🗑️ bin rubbish trash|🌿 garden outside weed yard prun hedge|🌳 tree lawn mow leaf leaves|🪴 plant pot water|🏡 home gutter deck fence|🔧 fix repair tool|🔨 build shed hammer|🎨 paint art draw craft|🚗 car drive garage tyre|🚙 4wd camp track|🏍️ motorbike bike ride|⛺ tent trip|🏖️ beach swim holiday|✈️ travel fly pack|🏊 pool|🏃 run exercise fitness|🏋️ gym weight|🧘 yoga stretch relax|⚽ sport ball footy|🎸 band guitar bass song music|🎹 piano practi keyboard|🎬 movie film watch show|🎮 game play|📚 read book|📝 study homework write exam|💼 work office job|💻 computer email web app|📞 call phone ring|💰 money bill pay budget|🎁 gift present christmas|🎂 birthday party cake|👶 baby|🧒 kid child|🐶 dog walk pup|🐱 cat kitten|🐠 fish tank|❤️ date love family|☕ coffee cafe tea|🍺 beer pub drink|🎲 choose random fun|⭐ goal wish`.split('|').map(line => line.split(' '));
+const suggest = list => {
+  const words = [list.name, list.name, ...list.items.map(i => i.text)].join(' ').toLowerCase().split(/[^a-z0-9]+/);
+  return PICTURES.map(([pic, ...starts]) => [pic, words.filter(w => starts.some(s => w.startsWith(s))).length])
+    .sort((a, b) => b[1] - a[1]).map(([pic]) => pic);
+};
+const DEMO = [
+  ['House inside', '🧹', 'Berry', 'Vacuum the lounge|Scrub the shower|Mop the hallway|Change the sheets|Dust the ceiling fans|Clean the louvres|Wipe mould off the bathroom ceiling'],
+  ['House outside', '🌿', 'Gherkin', 'Mow the lawn|Sweep the deck|Clear the gutters|Hose the driveway|Pick up fallen mangoes|Clean the pool filter|Brush cobwebs off the eaves|Wash the car'],
+  ['Kitchen', '🍳', 'Carrot', 'Clean the oven|Empty the dishwasher|Wipe out the fridge|Descale the kettle|Scrub the sink|Tidy the pantry|Clean the rangehood|Take out the bins'],
+];
+
+// ---------- Saved lists ----------
+let lists = [], openId = null, past = [], future = [], broken = false, demo = false;
+const key = () => demo ? 'pickle-demo' : 'pickle-lists'; // the demo never touches real lists
+const current = () => lists.find(l => l.id === openId);
+const left = list => list.items.filter(i => !i.done);
+const newList = (name = '', pic = '', colour = Object.keys(COLOURS)[lists.length % PAINT.length], items = []) =>
+  ({ id: crypto.randomUUID(), name, pic, colour, way: 'surprise', keep: true, items: items.map(text => ({ text })) });
+
+function load() {
+  past = []; future = []; broken = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key()) || '{"v":1,"lists":[]}');
+    if (saved.v !== 1 || !Array.isArray(saved.lists)) throw 0;
+    lists = saved.lists;
+  } catch { broken = true; }
+}
+function save() {
+  try { localStorage.setItem(key(), JSON.stringify({ v: 1, lists })); }
+  catch { toast('Not saved: this browser is not letting Pickle store anything.'); }
+}
+// Every change goes through here, so that all of them are saved and can be undone.
+function change(edit) {
+  past.push(JSON.stringify(lists)); future = [];
+  edit(); save(); draw();
+}
+function step(from, to) {
+  to.push(JSON.stringify(lists)); lists = JSON.parse(from.pop());
+  save(); draw();
+}
+addEventListener('storage', e => { if (e.key === key()) { load(); draw(); } }); // changed in another window
+
+// ---------- Screens ----------
+function toast(text) {
+  $('#toast').textContent = text; $('#toast').hidden = false;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => $('#toast').hidden = true, 3500);
+}
+const undoButtons = () => `<button class="icon" data-do="undo" aria-label="Undo" ${past.length ? '' : 'disabled'}>↶</button><button class="icon" data-do="redo" aria-label="Redo" ${future.length ? '' : 'disabled'}>↷</button>`;
+
+function draw() {
+  const list = current();
+  if (!list) openId = null;
+  document.body.style.setProperty('--c', COLOURS[list?.colour] || PAINT[0]);
+  $('main').innerHTML = (demo ? '<div class="demo"><b>Demo</b><button data-do="fresh">Reset</button><button data-do="real">My lists</button></div>' : '') + (broken ? `<div class="empty">${PICKLE}<h1>Your lists can’t be read</h1><p>Nothing has been changed or saved over. Close Pickle and open it again.</p></div>`
+    : list ? listScreen(list) : homeScreen());
+}
+const homeScreen = () => `
+  <header><svg class="logo" aria-hidden="true"><use href="#pickle"/></svg><h1>Pickle <small>${VERSION}</small></h1>${undoButtons()}<button class="icon" data-do="help" aria-label="Help">?</button></header>
+  ${lists.length ? '' : `<div class="empty">${PICKLE}<h2>Can’t decide? Pickle picks.</h2><p class="soft">Make a list of things to do and let a wheel, a bag of marbles or a toad race choose the next one.</p><button class="main" data-do="demo">Try the demo</button></div>`}
+  <div class="tiles">${lists.map(l => `<button class="tile" style="--c:${COLOURS[l.colour]}" data-do="open" data-id="${l.id}"><i>${l.pic}</i><b>${esc(l.name)}</b><span>${left(l).length ? left(l).length + ' to go' : l.items.length ? 'All done' : 'Empty'}</span></button>`).join('')}
+  <button class="tile new" data-do="new">+ New list</button></div>
+  ${lists.length && !demo ? '<button class="soft" data-do="demo" style="margin-top:14px">Open the demo</button>' : ''}`;
+
+function listScreen(list) {
+  const todo = left(list), now = todo.find(i => i.now), done = list.items.filter(i => i.done), way = WAYS[list.way];
+  const row = item => { const n = list.items.indexOf(item); return `<li class="${item.done ? 'done' : item.now ? 'now-item' : ''}"><button class="tick" data-do="tick" data-n="${n}" aria-label="${item.done ? 'Not done' : 'Done'}: ${esc(item.text)}"><span>${item.done ? '✓' : n + 1}</span></button><input data-n="${n}" value="${esc(item.text)}" aria-label="Item" enterkeyhint="done"><button data-do="remove" data-n="${n}" aria-label="Delete ${esc(item.text)}" class="soft">✕</button></li>`; };
+  return `
+  <header><button class="icon" data-do="home" aria-label="All lists">‹</button><h1>${list.pic} ${esc(list.name)}</h1>${undoButtons()}<button class="icon" data-do="settings" aria-label="List settings">⚙️</button></header>
+  <div class="list"><aside>
+    ${now ? `<span class="soft">Your pick</span><div class="now">${esc(now.text)}</div><button class="main" data-do="tick" data-n="${list.items.indexOf(now)}">Done</button><button class="plain" data-do="pick">Not now, pick again</button>`
+      : !todo.length && done.length ? `<div class="now">All done!</div><button class="main" data-do="reset">Start again</button>`
+      : `<button class="main" data-do="pick" ${todo.length ? '' : 'disabled'}>${todo.length ? 'Pick one' : 'Add something first'}</button>`}
+    <button class="plain" data-do="ways">${way.pic} ${way.name}</button>
+  </aside><section>
+    <form class="add"><input class="field" name="text" placeholder="Add something to do" aria-label="Add something to do" autocomplete="off" enterkeyhint="enter"><button class="main">Add</button></form>
+    <ul>${todo.map(row).join('')}</ul>
+    ${done.length ? `<details ${todo.length ? '' : 'open'}><summary>Done (${done.length})</summary><ul>${done.map(row).join('')}</ul><button class="plain" data-do="reset" style="margin-top:12px">Put them all back</button></details>` : ''}
+  </section></div>`;
+}
+
+const sheet = html => { $('#sheet').innerHTML = html; if (!$('#sheet').open) $('#sheet').showModal(); };
+const bar = (title, button = 'Close') => `<div class="bar"><h2>${title}</h2><button class="main" data-do="close">${button}</button></div>`;
+
+const waysSheet = () => sheet(`${bar('How should Pickle pick?')}<div class="ways">${Object.entries(WAYS).map(([id, w]) => `<button data-do="way" data-id="${id}" class="${current().way === id ? 'on' : ''}"><i>${w.pic}</i>${w.name}<span>${w.secs ? `about ${w.secs} seconds` : 'a different one each time'}</span></button>`).join('')}</div>
+  ${current().way === 'race' ? `<h3>Which animals race?</h3><div class="names">${['Any', 'A mix', ...Object.keys(ANIMALS)].map(a => `<button data-do="animal" data-id="${a}" class="plain ${(current().animal || 'Any') === a ? 'on' : ''}">${a}</button>`).join('')}</div>` : ''}`);
+
+// The list being made or changed. Nothing is saved until the button is tapped.
+let draft;
+function settingsSheet() {
+  const isNew = !lists.some(l => l.id === draft.id), pics = suggest(draft), chosen = draft.pic || pics[0];
+  const pic = p => `<button data-do="pic" data-id="${p}" class="${p === chosen ? 'on' : ''}">${p}</button>`;
+  const more = $('#sheet details')?.open;
+  sheet(`${bar(isNew ? 'New list' : 'List settings', 'Cancel')}
+    <input class="field" id="name" placeholder="Name, such as House inside" aria-label="List name" value="${esc(draft.name)}" autocomplete="off" enterkeyhint="done">
+    <div class="chips" id="pics">${pics.slice(0, 5).map(pic).join('')}</div>
+    <details ${more ? 'open' : ''}><summary>More pictures</summary><div class="chips">${pics.slice(5).map(pic).join('')}</div></details>
+    <div class="chips">${Object.entries(COLOURS).map(([name, c]) => `<button data-do="colour" data-id="${name}" aria-label="${name}" style="background:${c}" class="${draft.colour === name ? 'on' : ''}"></button>`).join('')}</div>
+    <p>When something is done</p>
+    <div class="ways"><button data-do="keep" data-id="1" class="${draft.keep ? 'on' : ''}">Tick it off<span>it stays, and you can put it back</span></button><button data-do="keep" class="${draft.keep ? '' : 'on'}">Take it off the list<span>it is gone for good</span></button></div>
+    <div class="row">${isNew ? '' : '<button class="plain" data-do="delete">Delete list</button>'}<button class="main" data-do="keepList">${isNew ? 'Make the list' : 'Save'}</button></div>`);
+}
+const helpSheet = () => sheet(`${bar('Help')}<div class="help">
+  <h3>What it does</h3><ul><li>Put things to do in a list. Pickle picks one for you, with a bit of a show.</li><li>Start the show by touching the picture, shaking the phone, or pressing the space bar.</li><li>Do it, tap Done, and pick again.</li><li>Every item left has the same chance. The choice is made fairly first, and then the show plays it out.</li></ul>
+  <h3>Lists</h3><ul><li>Paste several lines to add them all at once. Tap an item to change it.</li><li>The gear changes the list’s name, picture, colour, and whether done items are ticked off or taken away.</li><li>The button under Pick one changes how it picks. Surprise me uses a different way each time.</li></ul>
+  <h3>Your data</h3><ul><li>Lists are kept in this browser on this device only. Nothing is sent anywhere, and there is no backup.</li><li>Clearing the browser’s data, removing the app or losing the device loses them.</li></ul>
+  <button class="plain" data-terms style="margin-top:14px">Terms of use</button></div>`);
+
+// ---------- Actions ----------
+const ACTIONS = {
+  home() { openId = null; draw(); scrollTo(0, 0); },
+  open(id) { openId = id; draw(); scrollTo(0, 0); },
+  undo() { step(past, future); },
+  redo() { step(future, past); },
+  help: helpSheet,
+  close() { $('#sheet').close(); },
+  demo() { demo = true; load(); if (!lists.length) ACTIONS.fresh(); ACTIONS.home(); },
+  fresh() { change(() => lists = DEMO.map(([name, pic, colour, items]) => newList(name, pic, colour, items.split('|')))); ACTIONS.home(); },
+  real() { demo = false; load(); ACTIONS.home(); },
+  new() { draft = newList(); settingsSheet(); $('#name').focus(); },
+  settings() { draft = structuredClone(current()); settingsSheet(); },
+  pic(id) { draft.pic = id; settingsSheet(); },
+  colour(id) { draft.colour = id; settingsSheet(); },
+  keep(id) { draft.keep = !!id; settingsSheet(); },
+  keepList() {
+    if (!draft.name.trim()) { toast('Give the list a name first.'); $('#name').focus(); return; }
+    draft.name = draft.name.trim(); draft.pic ||= suggest(draft)[0];
+    $('#sheet').close(); openId = draft.id;
+    change(() => { const n = lists.findIndex(l => l.id === draft.id); n < 0 ? lists.push(draft) : lists[n] = draft; });
+  },
+  delete() {
+    const n = draft.items.length;
+    sheet(`${bar('Delete this list?', 'Keep it')}<p>${esc(draft.name)} and the ${n === 1 ? '1 item' : n + ' items'} in it will go. You can undo this until you close Pickle.</p><button class="plain" data-do="reallyDelete">Delete list</button>`);
+  },
+  reallyDelete() { $('#sheet').close(); change(() => lists = lists.filter(l => l.id !== draft.id)); },
+  ways: waysSheet,
+  way(id) { change(() => current().way = id); if (id === 'race') { waysSheet(); $('#sheet').scrollTo(0, 9999); } else $('#sheet').close(); },
+  animal(id) { change(() => current().animal = id); $('#sheet').close(); },
+  tick(_, n) {
+    const list = current(), item = list.items[n];
+    change(() => {
+      if (item.done) item.done = false;
+      else if (list.keep) Object.assign(item, { done: true, now: false });
+      else list.items.splice(n, 1);
+    });
+    if (!item.done && list.keep) return;
+    if (left(list).length) toast(`Done. ${left(list).length} to go.`);
+    else celebrate(list, 'All done!', 'Nothing left on this list', [['stop', 'Lovely']]);
+  },
+  remove(_, n) { change(() => current().items.splice(n, 1)); toast('Deleted. The ↶ button brings it back.'); },
+  reset() { change(() => current().items.forEach(i => i.done = false)); },
+  pick,
+  stop: closeStage,
+  finished() { closeStage(); ACTIONS.tick(0, current().items.findIndex(i => i.now)); },
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-do]');
+  if (button) ACTIONS[button.dataset.do](button.dataset.id, +button.dataset.n);
+});
+const addItems = text => {
+  const items = text.split('\n').map(t => t.trim()).filter(Boolean).map(t => ({ text: t.slice(0, 120) }));
+  if (items.length) change(() => current().items.push(...items));
+  $('.add input').focus();
+};
+document.addEventListener('submit', e => { e.preventDefault(); addItems(e.target.text.value); });
+document.addEventListener('paste', e => { // a text box would run pasted lines together
+  const text = e.clipboardData.getData('text').trim();
+  if (e.target.closest('.add') && text.includes('\n')) { e.preventDefault(); addItems(text); }
+});
+document.addEventListener('change', e => {
+  const n = e.target.dataset.n, text = e.target.value.trim();
+  if (n) change(() => text ? current().items[n].text = text : current().items.splice(n, 1));
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'name') return;
+  draft.name = e.target.value;
+  if (!draft.pic) $('#pics').innerHTML = suggest(draft).slice(0, 5).map((p, i) => `<button data-do="pic" data-id="${p}" class="${i ? '' : 'on'}">${p}</button>`).join('');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('li input, #name')) e.target.blur(); });
+
+// ---------- Drawing ----------
+// Every show is drawn around the middle of the screen, where the shorter side runs from -500 to 500.
+const TAU = Math.PI * 2, INK = '#14211b';
+const clamp = v => Math.min(1, Math.max(0, v));
+const part = (t, from, to) => clamp((t - from) / (to - from));
+const ease = p => p * p * (3 - 2 * p);
+const mix = (a, b, p) => a + (b - a) * p;
+const shuffled = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const tag = (items, i, most) => items.length > most ? String(items[i].no) : `${items[i].no}. ${items[i].text}`;
+
+function shape(c, fill, draw, stroke, width = 6) {
+  c.beginPath(); draw(c);
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
+}
+const disc = (c, x, y, r, fill, stroke, width) => shape(c, fill, () => c.arc(x, y, r, 0, TAU), stroke, width);
+const oval = (c, x, y, rx, ry, fill, turn = 0) => shape(c, fill, () => c.ellipse(x, y, rx, ry, turn, 0, TAU));
+const badge = (c, x, y, r, { no, colour }) => { disc(c, x, y, r, colour, INK, 4); say(c, String(no), x, y + 1, r * 1.7, r * 1.25); };
+const box = (c, x, y, w, h, r, fill, stroke, width) => shape(c, fill, () => c.roundRect(x, y, w, h, r), stroke, width);
+const at = (c, x, y, turn, draw) => { c.save(); c.translate(x, y); c.rotate(turn); draw(); c.restore(); };
+
+// Writes words in the middle of a space, on as many lines as allowed, as big as they fit.
+function say(c, text, x, y, width, size, lines = 1, colour = INK) {
+  let rows, smallest = size * .55;
+  for (; ; size -= 2) {
+    c.font = `700 ${size}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
+    rows = [''];
+    for (const word of text.split(' ')) {
+      const longer = (rows.at(-1) + ' ' + word).trim();
+      if (c.measureText(longer).width <= width || !rows.at(-1)) rows[rows.length - 1] = longer; else rows.push(word);
+    }
+    if (size <= smallest || rows.length <= lines && rows.every(r => c.measureText(r).width <= width)) break;
+  }
+  if (rows.length > lines) rows = [...rows.slice(0, lines - 1), rows.slice(lines - 1).join(' ')];
+  c.fillStyle = colour; c.textAlign = 'center'; c.textBaseline = 'middle';
+  rows.forEach((row, i) => {
+    if (c.measureText(row).width > width) { while (row && c.measureText(row + '…').width > width) row = row.slice(0, -1); row += '…'; }
+    c.fillText(row, x, y + (i - (rows.length - 1) / 2) * size * 1.1);
+  });
+}
+
+// ---------- The ways to pick ----------
+// Each `show` gets the items (text, number in the list and colour), the number of the one already chosen, and the half width and height it may use.
+// It returns a function that draws the moment t, in seconds. `dt` is the time since the last drawing.
+function wheel(items, chosen, { colour }) {
+  const each = Math.ceil(8 / items.length), n = items.length * each, slice = TAU / n;
+  const end = -(chosen + items.length * random(each)) * slice + (Math.random() - .5) * slice * .7;
+  return (c, t) => {
+    const p = clamp(t / 8.4), angle = end - TAU * 7 * (1 - p) ** 3.2, speed = (1 - p) ** 2.2;
+    shape(c, '#6b4527', () => { c.moveTo(-50, 0); c.lineTo(50, 0); c.lineTo(150, 500); c.lineTo(-150, 500); });
+    disc(c, 0, 20, 446, '#8a5a33', '#5a391f', 10);
+    at(c, 0, 20, angle - TAU / 4, () => {
+      for (let i = 0; i < n; i++) {
+        c.save(); c.rotate(i * slice);
+        shape(c, items[i % items.length].colour, () => { c.moveTo(0, 0); c.arc(0, 0, 412, -slice / 2, slice / 2); c.closePath(); }, INK, 3);
+        say(c, tag(items, i % items.length, 24), 255, 0, 270, Math.min(44, 412 * slice * .5));
+        c.rotate(slice / 2); disc(c, 430, 0, 9, '#f3f6ec');
+        c.restore();
+      }
+    });
+    disc(c, 0, 20, 62, '#f3f6ec', INK, 6); disc(c, 0, 20, 20, colour);
+    const beat = ((angle / slice + .5) % 1 + 1) % 1; // the clicker bends as each peg goes past
+    at(c, 0, -462, -beat * Math.min(.7, speed * 3), () => shape(c, '#f3f6ec', () => { c.moveTo(-24, -26); c.lineTo(24, -26); c.lineTo(0, 66); c.closePath(); }, INK, 5));
+  };
+}
+
+function marble(c, x, y, r, colour, turn = 0) {
+  disc(c, x, y, r, colour);
+  at(c, x, y, turn, () => { c.globalAlpha = .45; shape(c, '#fff', () => { c.moveTo(-r * .8, 0); c.bezierCurveTo(-r * .2, -r * .9, r * .2, r * .5, r * .8, 0); c.bezierCurveTo(r * .2, r * .9, -r * .2, -r * .3, -r * .8, 0); }); c.globalAlpha = 1; });
+  c.globalAlpha = .7; oval(c, x - r * .35, y - r * .45, r * .24, r * .14, '#fff', -.6); c.globalAlpha = 1;
+}
+function marbles(items, chosen, { colour }) {
+  const n = items.length, from = items.map(() => Math.random() * 500 - 250);
+  return (c, t) => {
+    const shake = part(t, 1.7, 2) * (1 - part(t, 4, 4.2)), sway = Math.sin(t * 17) * 36 * shake, bump = Math.abs(Math.sin(t * 13)) * 34 * shake;
+    items.forEach((_, i) => { // falling into the bag
+      const p = part(t, i / n, i / n + .6);
+      if (p > 0 && p < 1) marble(c, mix(from[i], from[i] * .25, p), mix(-620, 40, p * p), 34, items[i].colour, t * 5);
+    });
+    const p = part(t, 4.3, 5.7), grow = ease(p), out = p > 0;
+    const ball = () => marble(c, Math.sin(p * Math.PI) * 130, mix(70, -70, p) - Math.sin(p * Math.PI) * 330, mix(34, 250, grow), items[chosen].colour, t * 4 * (1 - p));
+    if (out && p < .3) ball();
+    at(c, sway, 480 - bump, sway / 600, () => {
+      const bulge = 1 + .05 * Math.sin(t * 26) * shake;
+      shape(c, colour, () => { c.moveTo(-120, -400); c.bezierCurveTo(-150, -310, -340 * bulge, -240, -300 * bulge, -60); c.quadraticCurveTo(-270, 10, 0, 10); c.quadraticCurveTo(270, 10, 300 * bulge, -60); c.bezierCurveTo(340 * bulge, -240, 150, -310, 120, -400); c.quadraticCurveTo(0, -370, -120, -400); }, INK, 8);
+      shape(c, null, () => { for (const x of [-70, 0, 70]) { c.moveTo(x, -340); c.quadraticCurveTo(x * 2, -220, x * 2.2, -120); } }, 'rgba(20,33,27,.25)', 8);
+      box(c, -140, -362, 280, 30, 15, '#f3f6ec', INK, 6);
+      shape(c, null, () => { c.moveTo(130, -346); c.quadraticCurveTo(210, -330, 200, -240); }, '#f3f6ec', 10);
+    });
+    if (p >= .3) { ball(); if (p > .8) say(c, items[chosen].text, 0, -70, 400, 74, 3); }
+  };
+}
+
+// Animals seen from above, facing right, about 100 long. `run` is where the legs are up to.
+const ANIMALS = {
+  Cockroach(c, run) {
+    shape(c, null, () => { for (const side of [-1, 1]) { for (const x of [-18, 0, 18]) { c.moveTo(x, side * 8); c.lineTo(x + x / 3 + Math.sin(run + x * side) * 9, side * 36); } c.moveTo(40, side * 5); c.quadraticCurveTo(64, side * 8, 82, side * (22 + Math.sin(run / 2) * 6)); } }, '#c98b52', 4);
+    oval(c, -4, 0, 46, 21, '#9a5320'); oval(c, 32, 0, 18, 17, '#c9793a'); oval(c, 46, 0, 8, 10, '#7a3f16');
+    shape(c, null, () => { c.moveTo(-48, 0); c.lineTo(18, 0); }, '#6d3812', 3);
+  },
+  Toad(c, run, hop) {
+    for (const side of [-1, 1]) { oval(c, mix(-26, -46, hop), side * 32, 28, 11, '#7c6a35', side * mix(.5, 2.7, hop)); oval(c, 28, side * 32, 16, 8, '#7c6a35', side * .8); }
+    oval(c, 0, 0, 44, 34, '#a08a47'); oval(c, 34, 0, 20, 25, '#a08a47');
+    for (const [x, y] of [[-20, -12], [-8, 14], [8, -18], [-26, 10], [14, 8]]) disc(c, x, y, 5, '#75632f');
+    for (const side of [-1, 1]) { disc(c, 36, side * 18, 9, '#e8c33f'); oval(c, 38, side * 18, 6, 3, INK); }
+  },
+  Rabbit(c, run, hop) {
+    for (const side of [-1, 1]) { oval(c, mix(-24, -44, hop), side * 20, 24, 9, '#d9d3c8'); oval(c, mix(30, 42, hop), side * 12, 14, 6, '#d9d3c8'); }
+    oval(c, -4, 0, 44, 25, '#f1ece2'); disc(c, -48, 0, 12, '#fff'); disc(c, 40, 0, 21, '#f1ece2');
+    for (const side of [-1, 1]) { oval(c, 14, side * 14, 27, 8, '#e4dccd', side * -.25); oval(c, 14, side * 14, 19, 4, '#f0a9b4', side * -.25); disc(c, 46, side * 12, 4, INK); }
+    disc(c, 60, 0, 4, '#e88a9a');
+  },
+  Dog(c, run) {
+    for (const [x, side] of [[-30, -1], [-30, 1], [24, -1], [24, 1]]) oval(c, x + Math.sin(run + x * side) * 14, side * 17, 15, 7, '#b8793a');
+    shape(c, null, () => { c.moveTo(-44, 0); c.quadraticCurveTo(-62, 0, -76, Math.sin(run * 1.5) * 20); }, '#b8793a', 9);
+    oval(c, -4, 0, 46, 20, '#d29450'); oval(c, 46, 0, 22, 18, '#d29450'); oval(c, 64, 0, 13, 9, '#f0dcc0'); disc(c, 75, 0, 5, INK);
+    for (const side of [-1, 1]) { oval(c, 36, side * 19, 15, 8, '#8a5426', side * .5); disc(c, 54, side * 8, 3.5, INK); }
+    box(c, 22, -17, 8, 34, 4, '#f0604d');
+  },
+  Chicken(c, run) {
+    shape(c, null, () => { for (const side of [-1, 1]) { c.moveTo(0, side * 12); c.lineTo(Math.sin(run + side) * 20, side * 26); } }, '#f2a53a', 6);
+    shape(c, '#e8dfcf', () => { c.moveTo(-26, 0); c.lineTo(-66, -20); c.lineTo(-58, 0); c.lineTo(-66, 20); }); oval(c, -4, 0, 38, 27, '#fdfdf8');
+    for (const side of [-1, 1]) oval(c, -8, side * 20, 26, 9, '#e8dfcf', side * -.15);
+    const peck = Math.sin(run) * 6; disc(c, 38 + peck, 0, 15, '#fdfdf8'); shape(c, '#f2a53a', () => { c.moveTo(50 + peck, -6); c.lineTo(68 + peck, 0); c.lineTo(50 + peck, 6); }); oval(c, 34 + peck, 0, 15, 5, '#e5432f');
+  },
+  Duck(c, run) {
+    const sway = Math.sin(run * .7) * .16; c.rotate(sway);
+    for (const side of [-1, 1]) oval(c, Math.sin(run * .7 + side) * 16, side * 24, 15, 8, '#f58a3c');
+    shape(c, '#8c7a62', () => { c.moveTo(-30, -14); c.lineTo(-62, 0); c.lineTo(-30, 14); }); oval(c, -4, 0, 42, 25, '#a8937a');
+    for (const side of [-1, 1]) oval(c, -8, side * 16, 30, 9, '#8c7a62', side * -.1);
+    oval(c, 34, 0, 8, 13, '#fff'); disc(c, 46, 0, 15, '#1f7a52'); oval(c, 66, 0, 13, 8, '#f2bd2c');
+  },
+  Wombat(c, run) {
+    for (const [x, side] of [[-30, -1], [-30, 1], [26, -1], [26, 1]]) oval(c, x + Math.sin(run * .8 + x * side) * 9, side * 27, 14, 9, '#5c4838');
+    oval(c, -6, 0, 50, 32, '#7d6450'); oval(c, 42, 0, 25, 23, '#8a7059');
+    for (const side of [-1, 1]) { oval(c, 28, side * 19, 9, 7, '#5c4838'); disc(c, 52, side * 11, 3.5, INK); } oval(c, 64, 0, 7, 11, '#3a2d24');
+  },
+  Crab(c, run) { // sideways, of course
+    c.rotate(TAU / 4);
+    shape(c, null, () => { for (const side of [-1, 1]) for (const y of [-8, 6, 20]) { c.moveTo(side * 28, y); c.lineTo(side * 52, y - 8 + Math.sin(run + y) * 7); c.lineTo(side * 64, y + 8 + Math.sin(run + y) * 7); } for (const side of [-1, 1]) { c.moveTo(side * 26, -16); c.lineTo(side * 40, -38); } }, '#d9482b', 7);
+    oval(c, 0, 4, 40, 29, '#f0604d'); for (const side of [-1, 1]) { disc(c, side * 36, -46, 14, '#f0604d'); shape(c, '#c9a26b', () => { c.moveTo(side * 36, -44); c.lineTo(side * 28, -64); c.lineTo(side * 44, -64); }); disc(c, side * 11, -28, 6, '#fff'); disc(c, side * 11, -30, 3, INK); }
+  },
+  Lizard(c, run) {
+    const bend = Math.sin(run * .8) * 14;
+    shape(c, null, () => { for (const [x, side] of [[-16, -1], [-16, 1], [26, -1], [26, 1]]) { c.moveTo(x, side * 8); c.lineTo(x + Math.sin(run * .8 + x * side) * 14, side * 28); } }, '#6d7a45', 7);
+    shape(c, '#6d7a45', () => { c.moveTo(-28, -11); c.quadraticCurveTo(-66, bend - 8, -108, -bend); c.quadraticCurveTo(-66, bend + 8, -28, 11); });
+    oval(c, 2, 0, 38, 15, '#8a9a56'); oval(c, 48, 0, 20, 12, '#8a9a56'); for (const x of [-20, 0, 20]) oval(c, x, 0, 4, 12, '#5a6638');
+    for (const side of [-1, 1]) disc(c, 54, side * 8, 3.5, INK);
+  },
+  Cat(c, run) {
+    for (const [x, side] of [[-28, -1], [-28, 1], [24, -1], [24, 1]]) oval(c, x + Math.sin(run + x * side) * 14, side * 14, 13, 6, '#8d97a3');
+    shape(c, null, () => { c.moveTo(-42, 0); c.bezierCurveTo(-64, 0, -70, Math.sin(run / 2) * 24, -96, Math.sin(run / 2) * 16); }, '#8d97a3', 8);
+    oval(c, -4, 0, 43, 17, '#a9b3bf'); shape(c, null, () => { for (const x of [-26, -10, 6]) { c.moveTo(x, -14); c.quadraticCurveTo(x - 7, 0, x, 14); } }, '#76808c', 5);
+    disc(c, 44, 0, 19, '#a9b3bf');
+    for (const side of [-1, 1]) { shape(c, '#76808c', () => { c.moveTo(30, side * 8); c.lineTo(36, side * 27); c.lineTo(48, side * 15); }); oval(c, 53, side * 8, 4, 3, '#c9e34f'); }
+    disc(c, 63, 0, 3, '#f0a9b4');
+  },
+};
+function race(items, chosen, { animal }) {
+  const n = items.length, all = Object.keys(ANIMALS), kind = ANIMALS[animal] ? animal : all[random(all.length)], kinds = items.map((_, i) => animal === 'A mix' ? all[(i + random(3)) % all.length] : kind), RING = 420, END = 13, jumps = i => /Toad|Rabbit/.test(kinds[i]);
+  const size = Math.min(1, 9 / n) * .3 + .75;
+  const runners = items.map((_, i) => ({ angle: (i + .5) / n * TAU, far: i === chosen ? 1.06 : .62 + Math.random() * .3, a: Math.random() * TAU, b: Math.random() * TAU, pace: 9 + Math.random() * 5 }));
+  const place = (r, i, t) => {
+    let p = clamp(t / END);
+    if (jumps(i)) { const step = p * r.pace * 1.6, whole = Math.floor(step); p = clamp((whole + ease(clamp((step - whole) * 1.7))) / (r.pace * 1.6)); }
+    const fade = Math.sin(p * Math.PI), wander = fade * (.07 * Math.sin(p * r.pace + r.a) + .05 * Math.sin(p * 17 + r.b));
+    // The winner hangs back until late, and nobody leaves the ring early.
+    const go = i === chosen ? mix(p * .8, p, part(p, .6, 1)) + wander : (p + wander) * r.far;
+    const far = Math.max(0, i === chosen ? go * r.far : Math.min(.86, go)) * (RING - 45) + 45, turn = r.angle + fade * .5 / Math.max(2, n / 4) * Math.sin(p * 11 + r.b);
+    return [Math.cos(turn) * far, Math.sin(turn) * far];
+  };
+  const draw = (c, t) => {
+    disc(c, 0, 0, RING + 22, '#f3f6ec'); disc(c, 0, 0, RING, '#c9a26b');
+    c.globalAlpha = .35; for (let i = 0; i < 40; i++) disc(c, Math.cos(i * 2.4) * i * 10, Math.sin(i * 2.4) * i * 10, 5, '#a57f4b'); c.globalAlpha = 1;
+    disc(c, 0, 0, 90, null, '#f3f6ec', 5);
+    const go = Math.max(0, t - 1.6), spots = runners.map((r, i) => place(r, i, go));
+    runners.forEach((r, i) => {
+      const [x, y] = spots[i], [ax, ay] = place(r, i, go + .12), step = go / END * r.pace * 1.6 % 1;
+      const moving = go < END && Math.hypot(ax - x, ay - y) > .3, hop = jumps(i) && go && go < END ? Math.sin(clamp(step * 1.7) * Math.PI) : 0;
+      r.turn = moving ? Math.atan2(ay - y, ax - x) : r.turn ?? r.angle;
+      c.globalAlpha = .25; oval(c, x + 4, y + 8 + hop * 16, 44 * size, 24 * size, '#000', r.turn); c.globalAlpha = 1;
+      at(c, x, y - hop * 10, r.turn, () => { c.scale(size * (1 + hop * .15), size * (1 + hop * .15)); ANIMALS[kinds[i]](c, moving ? go * 26 + i : i, hop); });
+    });
+    items.forEach((item, i) => badge(c, spots[i][0], spots[i][1] - 4, 25 * size, item));
+    if (t < 1.6) say(c, t < .8 ? 'Ready…' : 'Set…', 0, 260, 500, 90, 1, INK);
+    if (go && go < .8) say(c, 'Go!', 0, 260, 500, 120, 1, INK);
+  };
+  draw.title = animal === 'A mix' ? 'Animal race' : kind + ' race';
+  return draw;
+}
+
+function balls(items, chosen) {
+  const n = items.length, R = 330, Y = -110, r = Math.min(58, 250 / Math.sqrt(n)), START = 6.5;
+  const all = items.map((_, i) => ({ x: (Math.random() - .5) * 300, y: Math.random() * 200, vx: 0, vy: 0, turn: Math.random() * 6, i }));
+  const ball = (c, x, y, size, i, turn) => { disc(c, x, y, size, items[i].colour); disc(c, x, y, size * .62, '#f8faf3'); at(c, x, y, turn, () => say(c, String(items[i].no), 0, size * .05, size, size * .8)); c.globalAlpha = .5; oval(c, x - size * .4, y - size * .55, size * .22, size * .12, '#fff', -.6); c.globalAlpha = 1; };
+  const move = (h, blow) => {
+    for (const b of all) {
+      b.vy += 1500 * h;
+      if (blow && b.y > 60) { b.vy -= Math.random() * 11000 * h; b.vx += (Math.random() - .5) * 9000 * h; }
+      b.x += b.vx * h; b.y += b.vy * h; b.turn += b.vx * h / 60;
+      const d = Math.hypot(b.x, b.y);
+      if (d > R - r) { const nx = b.x / d, ny = b.y / d, v = b.vx * nx + b.vy * ny; b.x = nx * (R - r); b.y = ny * (R - r); if (v > 0) { b.vx -= 1.7 * v * nx; b.vy -= 1.7 * v * ny; } }
+    }
+    all.forEach((a, i) => { for (const b of all.slice(i + 1)) {
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, over = 2 * r - d;
+      if (over <= 0) continue;
+      const nx = dx / d, ny = dy / d, v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      a.x -= nx * over / 2; a.y -= ny * over / 2; b.x += nx * over / 2; b.y += ny * over / 2;
+      if (v < 0) { a.vx += v * nx * .9; a.vy += v * ny * .9; b.vx -= v * nx * .9; b.vy -= v * ny * .9; }
+    } });
+  };
+  let out;
+  return (c, t, dt) => {
+    if (t >= START && !out) out = all.splice(all.findIndex(b => b.i === chosen), 1)[0];
+    for (let i = 0; i < 3; i++) move(Math.min(dt, .05) / 3, t > .6 && t < START + .4);
+    shape(c, '#3a5347', () => { c.moveTo(-120, 200); c.lineTo(120, 200); c.lineTo(220, 470); c.lineTo(-220, 470); });
+    disc(c, 0, Y, R, 'rgba(210,235,245,.14)');
+    for (const b of all) ball(c, b.x, b.y + Y, r, b.i, b.turn);
+    box(c, -r - 10, 200, 2 * r + 20, 200, 20, '#22342b'); box(c, -190, 380, 380, 56, 28, '#f3f6ec', INK, 6);
+    disc(c, 0, Y, R + 5, null, '#dcefe9', 10);
+    c.globalAlpha = .3; shape(c, null, () => c.arc(0, Y, R - 40, 3.5, 4.4), '#fff', 20); c.globalAlpha = 1;
+    if (!out) return;
+    const drop = part(t, START, START + 1), grow = ease(part(t, START + 1.3, START + 2.1)), start = out.y + Y;
+    const y = drop < .45 ? mix(start, 200, ease(drop / .45)) : mix(200, 372 - r * .6, ((drop - .45) / .55) ** 2);
+    ball(c, mix(out.x, 0, ease(clamp(drop / .45))), mix(y, -90, grow), mix(r, 240, grow), chosen, out.turn * (1 - ease(drop)));
+    if (grow > .9) { box(c, -400, 180, 800, 110, 55, '#f3f6ec', INK, 6); say(c, items[chosen].text, 0, 236, 720, 64); }
+  };
+}
+
+function straws(items, chosen) {
+  const n = items.length, wide = Math.min(64, 560 / n), gap = 600 / n, LONG = 460, SHORT = 200, MOUTH = 70;
+  const others = shuffled(items.map((_, i) => i).filter(i => i !== chosen));
+  const pulls = others.slice(0, Math.max(Math.min(2, n - 1), random(n))), beat = Math.min(1, 5.5 / pulls.length), END = .8 + beat * pulls.length;
+  const draw = (c, t) => {
+    const straw = i => {
+      const mine = i === chosen, turn = pulls.indexOf(i), begin = mine ? END : .8 + turn * beat;
+      const up = turn < 0 && !mine ? 0 : ease(part(t, begin, begin + Math.min(.7, beat * .9))), tall = mine ? SHORT : LONG;
+      const x = (i - (n - 1) / 2) * gap, lift = mine ? ease(part(t, END + .9, END + 1.6)) : 0, big = 1 + lift;
+      const top = mix(MOUTH - 150, MOUTH - tall - 8, up);
+      at(c, mix(x, 0, lift), mix(top + tall / 2, -230, lift), lift * TAU / 4, () => {
+        c.scale(big, big);
+        if (!mine && up === 1) c.globalAlpha = .55;
+        box(c, -wide / 2, -tall / 2, wide, tall, wide / 3, items[i].colour, INK, 4);
+        if (up > .5) at(c, 0, 0, -TAU / 4, () => say(c, lift ? items[i].text : tag(items, i, 14), 0, 0, tall - 24, Math.min(36, wide * .62)));
+        c.globalAlpha = 1;
+      });
+    };
+    const front = t > END + .8;
+    items.forEach((_, i) => { if (i !== chosen || !front) straw(i); });
+    box(c, -330, MOUTH, 660, 410, 70, '#2c5140', '#dcefe9', 8);
+    for (let i = 0; i < 7; i++) at(c, -264 + i * 88, 290 + i % 2 * 24, .15 - i % 3 * .15, () => { box(c, -36, -140, 72, 260, 36, '#7cb52f', '#5f9723', 6); disc(c, -10, -90, 6, '#a8d65a'); disc(c, 12, 70, 6, '#a8d65a'); }); box(c, -350, MOUTH - 14, 700, 56, 22, '#e3b23a', INK, 6);
+    box(c, -210, 190, 420, 200, 28, '#f3f6ec'); say(c, 'Short straw', 0, 262, 360, 58); say(c, 'gets picked', 0, 326, 360, 38);
+    if (front) straw(chosen);
+  };
+  draw.secs = END + 2;
+  return draw;
+}
+
+function cards(items, chosen, { colour }, X, Y) {
+  const n = items.length, width = 2 * Math.min(X, 900) - 40, height = 2 * Math.min(Y, 800) - 60;
+  let cols = 1, w = 0; // the number of columns that gives the biggest cards
+  for (let k = 1; k <= n; k++) { const size = Math.min(230, width / k - 14, (height / Math.ceil(n / k) - 14) / 1.4); if (size > w) { w = size; cols = k; } }
+  const h = w * 1.4, rows = Math.ceil(n / cols), spot = i => { const row = Math.floor(i / cols), across = row === rows - 1 ? n - row * cols : cols; return [(i % cols - (across - 1) / 2) * (w + 14), (row - (rows - 1) / 2) * (h + 14)]; };
+  const hops = 18, path = Array.from({ length: hops }, () => random(n)); path.push(chosen);
+  for (let i = hops - 1; i >= 0; i--) if (path[i] === path[i + 1]) path[i] = (path[i] + 1) % n;
+  const card = (c, x, y, size, turn, face, lit) => at(c, x, y, turn, () => {
+    const s = size * w; c.scale(Math.max(.02, Math.abs(face * 2 - 1)), 1);
+    box(c, -s / 2, -s * .7, s, s * 1.4, s * .1, face > .5 ? '#fdfdf8' : colour, lit ? '#fff' : INK, lit ? 12 : 5);
+    if (face > .5) say(c, items[chosen].text, 0, 0, s * .82, s * .17, 4);
+    else { box(c, -s * .41, -s * .61, s * .82, s * 1.22, s * .06, null, 'rgba(20,33,27,.35)', 4); say(c, '?', 0, s * .03, s, s * .6); }
+  });
+  return (c, t) => {
+    const deal = i => ease(part(t, 1.7 + i / n * .5, 2.2 + i / n * .5)), p = part(t, 2.9, 5.3), hop = Math.round(hops * (1 - (1 - p) ** 2)), flip = ease(part(t, 5.5, 6.3));
+    items.forEach((_, i) => {
+      if (i === chosen && flip) return;
+      const [x, y] = spot(i), d = deal(i), side = i % 2 ? 1 : -1, wave = Math.sin(clamp(t / 1.6) * Math.PI * 3) ** 2 * (t < 1.6);
+      c.globalAlpha = 1 - flip * .6;
+      card(c, mix(side * wave * w * .75, x, d), mix(-i * 2, y, d), 1, mix(side * wave * .25, 0, d), 0, t > 2.9 && path[hop] === i);
+      c.globalAlpha = 1;
+    });
+    if (flip) { const [x, y] = spot(chosen), big = Math.min(500, X * 1.5) / w; card(c, mix(x, 0, flip), mix(y, 0, flip), mix(1, big, flip), 0, flip, true); }
+  };
+}
+
+// Last one left: a tree full of birds, and all but one fly off.
+const BIRDS = [['#f29ab2', '#a9b0bb', '#f8c9d4', '#e9e4d8'], ['#fdfdf8', '#e9ebe4', '#fdfdf8', '#3b4148', '#f2cf3a'], ['#f3ead8', '#7a5636', '#f3ead8', '#4a4038'], ['#5fbf4a', '#2f8f3a', '#3b6fd6', '#f0604d'], ['#23282d', '#f8faf3', '#23282d', '#c9d2d8']];
+function bird(c, [body, wing, head, beak, crest], flap) { // facing right, about 100 long, feet at the bottom
+  const flying = flap !== undefined;
+  shape(c, wing, () => { c.moveTo(-20, -30); c.lineTo(-68, -8); c.lineTo(-60, 8); c.lineTo(-10, -14); }, INK, 3);
+  if (!flying) shape(c, null, () => { c.moveTo(-4, -8); c.lineTo(-4, 4); c.moveTo(8, -8); c.lineTo(8, 4); }, INK, 4);
+  shape(c, body, () => c.ellipse(0, -30, 34, 25, -.35, 0, TAU), INK, 3);
+  if (crest) shape(c, crest, () => { c.moveTo(20, -74); c.quadraticCurveTo(0, -84, -4, -104); c.quadraticCurveTo(18, -98, 34, -78); }, INK, 3);
+  shape(c, beak, () => { c.moveTo(42, -72); c.lineTo(66, -58); c.lineTo(42, -52); }, INK, 3);
+  disc(c, 28, -60, 19, head, INK, 3); disc(c, 34, -64, 4.5, INK);
+  at(c, -4, -36, flying ? Math.sin(flap) * 1.1 : 0, () => shape(c, wing, () => { c.moveTo(14, 4); c.quadraticCurveTo(-6, flying ? -64 : 26, -44, flying ? -52 : 20); c.quadraticCurveTo(-34, -6, 14, 4); }, INK, 3));
+}
+function birds(items, chosen) {
+  const n = items.length, rows = Math.max(1, Math.min(6, Math.round(Math.sqrt(n)))), size = Math.min(1.25, 3.4 / rows, 5.4 / Math.ceil(n / rows));
+  const spots = items.map((_, i) => { const row = i % rows, across = Math.ceil((n - row) / rows), k = Math.floor(i / rows) - (across - 1) / 2; return [k * Math.min(290, 880 / across) + (row % 2 ? 34 : -34), -270 + (row + .5) * 560 / rows]; });
+  const leaving = shuffled(items.map((_, i) => i).filter(i => i !== chosen)), kinds = items.map(() => random(BIRDS.length)), sides = items.map(() => random(2) ? 1 : -1);
+  const leaves = Array.from({ length: 46 }, (_, i) => { const a = i * 2.4, r = Math.sqrt(i / 46) * 440; return [Math.cos(a) * r, Math.sin(a) * r * .78 - 60, 90 + i * 7 % 50, ['#3f7a3a', '#4c8c42', '#356b38'][i % 3]]; });
+  return (c, t) => {
+    const calm = part(t, 9, 9.9), grow = ease(calm);
+    oval(c, 0, 490, 620, 60, '#7a9a4a');
+    for (const [x, y, r, green] of leaves) disc(c, x + Math.sin(t + x) * 4, y, r, green);
+    shape(c, '#8a6a4c', () => { c.moveTo(-60, 500); c.quadraticCurveTo(-30, 200, -26, -330); c.lineTo(20, -330); c.quadraticCurveTo(30, 200, 74, 500); }, INK, 5);
+    for (let row = 0; row < rows; row++) { const y = -270 + (row + .5) * 560 / rows; shape(c, null, () => { c.moveTo(-440, y + 4); c.quadraticCurveTo(0, y + 18, 440, y + 4); }, INK, 20); shape(c, null, () => { c.moveTo(-440, y + 4); c.quadraticCurveTo(0, y + 18, 440, y + 4); }, '#8a6a4c', 12); }
+    const perch = i => {
+      const mine = i === chosen, away = mine ? 0 : Math.max(0, t - 1.8 - (leaving.indexOf(i) + 1) / leaving.length * 6.4) / 1.3;
+      if (away > 1) return;
+      const g = mine ? grow : 0, [x, y] = spots[i], big = mix(size, 4, g), bob = away ? 0 : Math.abs(Math.sin(t * 5 + i * 2)) * 5;
+      const bx = mix(x + sides[i] * away ** 1.6 * 900, 0, g), by = mix(y - away * 620 - bob, 130, g);
+      at(c, bx, by, 0, () => { c.scale(big * sides[i], big); bird(c, BIRDS[kinds[i]], away ? t * 28 : undefined); });
+      if (g > 0) { if (g > .9) { box(c, -400, 170, 800, 110, 55, '#f3f6ec', INK, 6); say(c, items[i].text, 0, 226, 720, 64); } return; }
+      badge(c, bx, by + bob + 34, 25 * Math.min(1, size), items[i]);
+    };
+    items.forEach((_, i) => { if (i !== chosen) perch(i); });
+    perch(chosen);
+  };
+}
+
+// A blizzard hides everything, then the snow settles on all but one.
+function globe(items, chosen) {
+  const n = items.length, R = 390, Y = -50, cols = Math.max(1, Math.round(Math.sqrt(n / (n > 14 ? 1 : 2.2)))), rows = Math.ceil(n / cols), high = Math.min(96, 520 / rows), w = Math.min(330, 610 / cols) - 14, h = high - 16;
+  const spots = items.map((_, i) => { const row = Math.floor(i / cols), across = row === rows - 1 ? n - row * cols : cols; return [(i % cols - (across - 1) / 2) * (w + 14), Y + (row - (rows - 1) / 2) * high]; });
+  const order = shuffled(items.map((_, i) => i).filter(i => i !== chosen));
+  const flakes = Array.from({ length: 260 }, () => ({ x: Math.random() * 2 - 1, y: Math.random(), r: 4 + Math.random() * 8, a: Math.random() * TAU }));
+  return (c, t) => {
+    const storm = part(t, 0, .5) * (1 - part(t, 2.6, 4)), fall = part(t, 0, .5) * (1 - part(t, 6.6, 7.4)), grow = ease(part(t, 7.4, 8.2));
+    at(c, Math.sin(t * 22) * 26 * storm * (t < 2.6), 0, Math.sin(t * 22) * .05 * storm * (t < 2.6), () => {
+      shape(c, '#8a5a33', () => { c.moveTo(-250, 290); c.lineTo(250, 290); c.lineTo(310, 440); c.lineTo(-310, 440); }, INK, 8);
+      box(c, -160, 345, 320, 56, 14, '#f2bd2c', INK, 5); say(c, 'Pickle', 0, 375, 280, 42);
+      disc(c, 0, Y, R, '#5d9fc9');
+      c.save(); c.beginPath(); c.arc(0, Y, R - 4, 0, TAU); c.clip();
+      oval(c, 0, 380, 520, 150 + 60 * part(t, 3, 7), '#f8fbff');
+      items.forEach((_, i) => {
+        const [x, y] = spots[i], when = 3.4 + order.indexOf(i) / n * 3, snow = i === chosen ? 0 : ease(part(t, when, when + .9));
+        if (i === chosen && grow) return;
+        box(c, x - w / 2, y - h / 2, w, h, h * .3, items[i].colour, INK, 4); say(c, tag(items, i, 14), x, y + 2, w - 22, Math.min(38, h * .55), h > 60 ? 2 : 1);
+        if (snow) for (let k = 0; k < 5; k++) oval(c, x + (k - 2) * w * .21, y + mix(-h * .5, 0, snow), w * .2, h * .68 * snow, '#f8fbff');
+      });
+      c.globalAlpha = .9 * storm; disc(c, 0, Y, R, '#eaf4fb'); c.globalAlpha = 1;
+      if (fall) for (const f of flakes) {
+        const spin = storm * Math.sin(t * 7 + f.a) * 160, y = ((f.y + t * (.25 + f.r / 40)) % 1 * 2 - 1) * R;
+        c.globalAlpha = fall; disc(c, f.x * R + spin, Y + y + storm * Math.cos(t * 9 + f.a) * 120, f.r, storm > .5 ? '#9fc6de' : '#fff');
+      }
+      c.globalAlpha = 1; c.restore();
+      disc(c, 0, Y, R, null, '#e8f6fb', 12); c.globalAlpha = .4; shape(c, null, () => c.arc(0, Y, R - 42, 3.5, 4.3), '#fff', 22); c.globalAlpha = 1;
+    });
+    if (grow) { const [x, y] = spots[chosen], bw = mix(w, 760, grow), bh = mix(h, 210, grow), bx = mix(x, 0, grow), by = mix(y, Y, grow); box(c, bx - bw / 2, by - bh / 2, bw, bh, bh * .3, items[chosen].colour, INK, 6); say(c, items[chosen].text, bx, by + 2, bw - 50, mix(38, 84, grow), 2); }
+  };
+}
+
+// Glasses and pins: everything but the chosen one falls, in up to three goes. Gives each its moment to fall.
+function falls(order, first, gap, spread) {
+  const goes = Math.min(3, order.length), size = Math.ceil(order.length / goes), when = {};
+  order.forEach((i, k) => when[i] = first + Math.floor(k / size) * gap + k % size / size * spread);
+  return { when, starts: Array.from({ length: goes }, (_, g) => first + g * gap) };
+}
+// The biggest row that a triangle of n needs.
+const triangle = n => Math.ceil((Math.sqrt(8 * n + 1) - 1) / 2);
+
+function glasses(items, chosen) {
+  const n = items.length, base = triangle(n), w = Math.min(150, 860 / base, 640 / base * .8), h = w * 1.25, TABLE = 250;
+  // The one that stays up stands on the table, so that nothing is left hanging in the air.
+  const places = []; for (let row = 0; places.length < n; row++) for (let k = 0; k < base - row && places.length < n; k++) places.push([(k - (base - row - 1) / 2) * w, TABLE - row * h, row]);
+  const seat = random(Math.min(base, n)), others = shuffled(items.map((_, i) => i).filter(i => i !== chosen)), spots = {};
+  places.forEach((place, k) => spots[k === seat ? chosen : others.pop()] = place);
+  const order = Object.keys(spots).map(Number).filter(i => i !== chosen).sort((a, b) => spots[b][2] - spots[a][2] || Math.random() - .5);
+  const { when, starts } = falls(order, .5, 2.5, 1.1), last = starts.at(-1) + 2.4;
+  const glass = (c, item) => { // a coupe, standing on 0,0
+    shape(c, '#cfe6ee', () => { c.moveTo(-w * .26, 0); c.lineTo(w * .26, 0); c.lineTo(w * .04, -h * .08); c.lineTo(w * .04, -h * .48); c.lineTo(-w * .04, -h * .48); c.lineTo(-w * .04, -h * .08); });
+    shape(c, '#f6d77a', () => { c.moveTo(-w * .4, -h * .86); c.quadraticCurveTo(-w * .36, -h * .46, 0, -h * .46); c.quadraticCurveTo(w * .36, -h * .46, w * .4, -h * .86); });
+    shape(c, null, () => { c.moveTo(-w * .44, -h * .98); c.quadraticCurveTo(-w * .4, -h * .46, 0, -h * .46); c.quadraticCurveTo(w * .4, -h * .46, w * .44, -h * .98); }, '#e8f6fb', 4);
+    badge(c, 0, -h * .7, w * .19, item);
+  };
+  const draw = (c, t) => {
+    const jolt = starts.reduce((sum, s) => sum + (t > s - .15 && t < s + .5 ? Math.sin((t - s) * 50) * 14 * (1 - part(t, s, s + .5)) : 0), 0), grow = ease(part(t, last, last + .8));
+    at(c, jolt, 0, 0, () => { box(c, -470, TABLE, 940, 34, 12, '#f3f6ec', INK, 6); shape(c, '#dfe6d8', () => { c.moveTo(-440, TABLE + 34); c.lineTo(440, TABLE + 34); c.lineTo(400, 480); c.lineTo(-400, 480); }); });
+    items.forEach((item, i) => {
+      const [x, y] = spots[i], since = i === chosen ? 0 : Math.max(0, t - when[i]), side = x < 0 || !x && i % 2 ? -1 : 1, down = Math.sqrt((470 - y) / 700);
+      if (since > down) { // smashed on the floor
+        const p = part(since, down, down + .7);
+        if (p < 1) for (let k = 0; k < 7; k++) { c.globalAlpha = 1 - p; at(c, x + side * down * (160 + i % 5 * 40) + (k - 3) * 40 * p, 470 - Math.sin(p * 2.6) * (40 + k * 17 % 60), k + p * 5, () => shape(c, k % 3 ? '#e8f6fb' : '#f6d77a', () => { c.moveTo(-9, 6); c.lineTo(9, 4); c.lineTo(0, -11); })); c.globalAlpha = 1; }
+        return;
+      }
+      const big = i === chosen ? mix(1, 420 / h, grow) : 1, g = i === chosen ? grow : 0;
+      at(c, mix(x + jolt + side * since * (160 + i % 5 * 40), 0, g), mix(y + 700 * since * since, 130, g), side * since * 4 + jolt * .004 * (1 - g), () => { c.scale(big, big); glass(c, item); });
+    });
+    if (grow > .9) { box(c, -400, 170, 800, 110, 55, '#f3f6ec', INK, 6); say(c, items[chosen].text, 0, 226, 720, 64); }
+  };
+  draw.secs = last + 1.4;
+  return draw;
+}
+
+function bowling(items, chosen) {
+  const n = items.length, back = triangle(n), w = Math.min(120, 620 / back), h = Math.min(210, w * 2), order = shuffled(items.map((_, i) => i).filter(i => i !== chosen));
+  const spots = []; for (let row = 0; spots.length < n; row++) for (let k = 0; k <= row && spots.length < n; k++) spots.push([(k - row / 2) * w, 40 - row * Math.min(56, 330 / back)]);
+  const { when, starts } = falls(order, 1.5, 2.7, .35), last = starts.at(-1) + 2;
+  const pin = (c, item) => {
+    shape(c, '#fdfdf8', () => { c.moveTo(-h * .1, 0); c.bezierCurveTo(-h * .3, -h * .4, -h * .06, -h * .55, -h * .08, -h * .78); c.bezierCurveTo(-h * .14, -h * 1.03, h * .14, -h * 1.03, h * .08, -h * .78); c.bezierCurveTo(h * .06, -h * .55, h * .3, -h * .4, h * .1, 0); c.closePath(); }, INK, 4);
+    shape(c, null, () => { c.moveTo(-h * .065, -h * .7); c.lineTo(h * .065, -h * .7); }, '#e5432f', h * .05); badge(c, 0, -h * .33, h * .14, item);
+  };
+  const draw = (c, t) => {
+    shape(c, '#22342b', () => { c.moveTo(-430, -260); c.lineTo(430, -260); c.lineTo(600, 500); c.lineTo(-600, 500); });
+    shape(c, '#d9a866', () => { c.moveTo(-340, -260); c.lineTo(340, -260); c.lineTo(480, 500); c.lineTo(-480, 500); });
+    shape(c, null, () => { for (let k = -3; k <= 3; k++) { c.moveTo(k * 97, -260); c.lineTo(k * 137, 500); } }, '#c08f4f', 4);
+    shape(c, '#f0604d', () => { for (const k of [-2, -1, 0, 1, 2]) { c.moveTo(k * 90, 250 + Math.abs(k) * 22); c.lineTo(k * 90 - 14, 290 + Math.abs(k) * 22); c.lineTo(k * 90 + 14, 290 + Math.abs(k) * 22); } });
+    box(c, -430, -480, 860, 130, 24, '#6b3fa0', INK, 6); say(c, 'Pickle Bowl', 0, -414, 700, 72, 1, '#f3f6ec');
+    const grow = ease(part(t, last, last + .8)), far = spots.map((_, i) => i).sort((a, b) => spots[a][1] - spots[b][1]);
+    for (const i of far) {
+      const since = i === chosen ? 0 : Math.max(0, t - when[i]), side = i % 2 ? 1 : -1, [x, y] = spots[i];
+      if (since > 1.2 || i === chosen && grow) continue;
+      at(c, x + side * since * (300 + i % 4 * 90), y - since * 620 + since * since * 620, side * since * 7, () => { c.globalAlpha = 1 - part(since, .8, 1.2); pin(c, items[i]); c.globalAlpha = 1; });
+    }
+    starts.forEach((s, k) => {
+      const p = part(t, s - 1.3, s + .5);
+      if (p <= 0 || p >= 1) return;
+      const r = mix(95, 48, p), x = Math.sin(p * 3 + k * 2) * 70 * (1 - p), y = mix(560, -190, p);
+      if (p < .95) at(c, x, y, -p * 16, () => { disc(c, 0, 0, r, ['#62b6f2', '#f2bd2c', '#ea74a4'][k], INK, 5); for (const [a, b] of [[-.2, -.4], [.2, -.45], [0, -.1]]) disc(c, a * r, b * r, r * .11, INK); });
+    });
+    if (grow) { const [x, y] = spots[chosen], big = mix(1, 480 / h, grow); at(c, mix(x, 0, grow), mix(y, 160, grow), Math.sin(t * 9) * .1 * (1 - grow), () => { c.scale(big, big); pin(c, items[chosen]); }); }
+    if (grow > .9) { box(c, -400, 190, 800, 110, 55, '#f3f6ec', INK, 6); say(c, items[chosen].text, 0, 246, 720, 64); }
+  };
+  draw.secs = last + 1.4;
+  return draw;
+}
+
+const WAYS = {
+  surprise: { name: 'Surprise me', pic: '🎁' },
+  globe: { name: 'Snow globe', ask: 'Shake the globe', pic: '❄️', secs: 9, show: globe },
+  wheel: { name: 'Chocolate wheel', ask: 'Flick the wheel', pic: '🎡', secs: 9, show: wheel },
+  marbles: { name: 'Marbles in a bag', ask: 'Shake the bag', pic: '🔮', secs: 6, show: marbles },
+  race: { name: 'Animal race', ask: 'Tap to start', pic: '🐸', secs: 15, show: race },
+  balls: { name: 'Number balls', ask: 'Tap to roll', pic: '🎱', secs: 9, show: balls },
+  birds: { name: 'Last bird in the tree', ask: 'Shake the tree', pic: '🦜', secs: 11, show: birds },
+  glasses: { name: 'Champagne tower', ask: 'Bump the table', pic: '🥂', secs: 10, show: glasses },
+  bowling: { name: 'Bowling', ask: 'Bowl', pic: '🎳', secs: 10, show: bowling },
+  straws: { name: 'Draw straws', ask: 'Pull a straw', pic: '🥤', secs: 7, show: straws },
+  cards: { name: 'Pick a card', ask: 'Tap the pack', pic: '🃏', secs: 7, show: cards },
+};
+
+// ---------- The stage ----------
+let frame, lastWay;
+const canvas = el => { // fits the drawing to the screen, and gives back its half width and height
+  const ratio = Math.min(2, devicePixelRatio), { clientWidth: w, clientHeight: h } = $('#stage');
+  if (el.width !== Math.round(w * ratio) || el.height !== Math.round(h * ratio)) { el.width = Math.round(w * ratio); el.height = Math.round(h * ratio); }
+  // Leave room for the title, the key and the buttons: above and below, or down the left on a wide screen.
+  const wide = w >= h, x = wide ? w * .24 : 0, top = wide ? 10 : 172, bottom = wide ? 10 : 70;
+  const c = el.getContext('2d'), scale = Math.min(w - x, h - top - bottom) * ratio / 1000;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, el.width, el.height);
+  c.setTransform(scale, 0, 0, scale, (x + w) / 2 * ratio, (top + h - bottom) / 2 * ratio);
+  c.lineJoin = c.lineCap = 'round';
+  return [c, (w - x) * ratio / 2 / scale, (h - top - bottom) * ratio / 2 / scale];
+};
+function play(draw) { // draws until `draw` returns true
+  cancelAnimationFrame(frame);
+  let t = 0, last;
+  const tick = now => {
+    const dt = Math.min(.1, (now - (last ?? now)) / 1000); last = now; t += dt; // away from the app, the show waits
+    if (!draw(t, dt)) frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+// Shaking works wherever the browser reports movement. iPhones and iPads ask first, and only after a tap.
+let onShake = null, canShake = false;
+addEventListener('devicemotion', e => {
+  const a = e.acceleration;
+  if (!a || a.x === null) return;
+  canShake = true;
+  if (Math.hypot(a.x, a.y, a.z) > 14) onShake?.();
+});
+function pick() {
+  window.DeviceMotionEvent?.requestPermission?.().catch(() => { }); // refused: tapping still works
+  const list = current(), todo = left(list), old = todo.find(i => i.now), pool = todo.length > 1 ? todo.filter(i => i !== old) : todo;
+  const chosen = random(pool.length), item = pool[chosen];
+  const ways = Object.keys(WAYS).slice(1).filter(w => w !== lastWay), id = list.way === 'surprise' ? ways[random(ways.length)] : list.way, way = WAYS[id];
+  const win = () => {
+    change(() => list.items.forEach(i => i.now = i === item));
+    celebrate(list, item.text, pool.length > 1 ? 'The winner is' : 'Only one left', [['stop', 'I’m on it'], ['finished', 'Done already'], ...(todo.length > 1 ? [['pick', 'Not now, pick again']] : [])]);
+  };
+  if (pool.length === 1) return win();
+  lastWay = id;
+  openStage();
+  const items = pool.map(({ text }, i) => { const n = list.items.indexOf(pool[i]); return { text, no: n + 1, colour: PAINT[n % 8] }; });
+  $('#key').innerHTML = items.map(i => `<li><b style="background:${i.colour}">${i.no}</b><span>${esc(i.text)}</span></li>`).join('');
+  const [, X, Y] = canvas($('#show')), show = way.show(items, chosen, { colour: COLOURS[list.colour], animal: list.animal }, X, Y), secs = show.secs || way.secs;
+  $('#title').textContent = show.title || way.name;
+  $('#ask').hidden = false; $('#ask').innerHTML = `<b>${way.ask}</b><span>${canShake ? 'or shake' : ''}</span>`;
+  $('#skip').onclick = win;
+  play((t, dt) => { show(canvas($('#show'))[0], 0, dt); }); // waiting for a touch, a key or a shake
+  onShake = $('#show').onpointerdown = () => {
+    onShake = $('#show').onpointerdown = null; $('#ask').hidden = true;
+    play((t, dt) => { show(canvas($('#show'))[0], t, dt); if (t > secs + .8) { win(); return true; } });
+  };
+}
+function openStage() {
+  onShake = null; $('#win').hidden = $('#ask').hidden = true; $('#skip').hidden = $('#back').hidden = false; canvas($('#bits'));
+  if (!$('#stage').open) $('#stage').showModal();
+}
+function closeStage() { cancelAnimationFrame(frame); $('#stage').close(); }
+$('#stage').addEventListener('close', () => { onShake = null; cancelAnimationFrame(frame); });
+$('#stage').addEventListener('keydown', e => { if (e.key === ' ' && onShake) { e.preventDefault(); onShake(); } });
+
+function celebrate(list, title, above, buttons) {
+  openStage();
+  $('#skip').hidden = $('#back').hidden = true; $('#win').hidden = false;
+  $('#win').innerHTML = `${PICKLE}<p>${above}</p><h2>${esc(title)}</h2><div>${buttons.map(([act, text]) => `<button data-do="${act}">${text}</button>`).join('')}</div>`;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return cancelAnimationFrame(frame);
+  const [, X, Y] = canvas($('#bits'));
+  const bits = Array.from({ length: 160 }, (_, i) => ({ x: (i % 2 ? 1 : -1) * X, y: Y * .5, vx: (i % 2 ? -1 : 1) * Math.random() * X * 1.3, vy: -Y * (.9 + Math.random() * 1.6), turn: Math.random() * 6, colour: ['#fff', INK, ...PAINT][i % 10] }));
+  play((t, dt) => {
+    const [c] = canvas($('#bits'));
+    for (const b of bits) {
+      b.vy += Y * 1.3 * dt; b.vx *= 1 - .6 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      at(c, b.x, b.y, b.turn + t * 5, () => { c.scale(1, Math.cos(t * 9 + b.turn)); c.fillStyle = b.colour; c.fillRect(-14, -8, 28, 16); });
+    }
+    return t > 6;
+  });
+}
+
+load(); draw();
+</script>
+<script src="terms.js"></script>
+</body>
+</html>
