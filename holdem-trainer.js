@@ -207,7 +207,7 @@ function recommend(eq, potOdds) {
 /* =========================================================================
    4. GAME CONSTANTS & BOT AI
    ========================================================================= */
-const VERSION = "v52";
+const VERSION = "v53";
 const STARTING_STACK = 500;
 const SMALL_BLIND = 25;
 const BIG_BLIND = 50;
@@ -1309,16 +1309,14 @@ function ToggleRow({ label, detail, on, onToggle }) {
             React.createElement("span", { style: { position: "absolute", top: 3, left: on ? 25 : 3, width: 24, height: 24, borderRadius: 12, background: "#f2e9d8", transition: "left .2s" } }))));
 }
 const SectionLabel = ({ children }) => React.createElement("div", { style: { fontSize: 12, letterSpacing: 1.2, opacity: .6, margin: "6px 0 -2px" } }, children);
-const HEADER_BTN = { minHeight: 44, padding: "0 12px", borderRadius: 10, border: `2px solid ${COLORS.gold}`, background: "transparent", color: COLORS.gold, fontFamily: "inherit", fontSize: 15, fontWeight: "bold", cursor: "pointer", touchAction: "manipulation" };
+const HEADER_BTN = { flex: "1 1 auto", minHeight: 44, padding: "0 4px", borderRadius: 10, border: `2px solid ${COLORS.gold}`, background: "transparent", color: COLORS.gold, fontFamily: "inherit", fontSize: 14, fontWeight: "bold", cursor: "pointer", touchAction: "manipulation" };
 /** Full-screen settings: difficulty, game options, display options. */
 function SettingsOverlay({ settings, onChange, onClose, midHand }) {
     const preset = presetOf(settings);
     const flip = (key) => onChange({ [key]: !settings[key] });
     return (React.createElement("div", { style: { position: "fixed", inset: 0, zIndex: 50, overflowY: "auto", background: "radial-gradient(ellipse at center, #0f3d2e 0%, #0a2921 60%, #071a15 100%)", padding: "20px 12px" } },
         React.createElement("div", { style: { maxWidth: 640, margin: "0 auto", display: "flex", flexDirection: "column", gap: 10 } },
-            React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 22, color: COLORS.gold, fontWeight: "bold" } },
-                "Settings",
-                React.createElement("button", { "data-help": true, style: HEADER_BTN }, "Help")),
+            React.createElement("div", { style: { fontSize: 22, color: COLORS.gold, fontWeight: "bold" } }, "Settings"),
             React.createElement(SectionLabel, null, "DIFFICULTY"),
             React.createElement(Segmented, { options: [{ value: "easy", label: "Easy" }, { value: "intermediate", label: "Intermediate" }], value: preset, onChange: (v) => onChange(PRESETS[v]) }),
             React.createElement("div", { style: { fontSize: 12, opacity: .65 } }, preset === "easy" ? "Simple bots, one pass of betting per round." : preset === "intermediate" ? "Real betting rounds, distinct player styles and bluffs." : "Custom mix of the options below."),
@@ -1456,11 +1454,12 @@ function PokerTrainer() {
                             handsWon,
                             "/",
                             handsPlayed))),
-                React.createElement("div", { style: { display: "flex", gap: 8 } },
-                    React.createElement("button", { onClick: () => setShowScores(true), style: { ...HEADER_BTN, flex: 1 } }, "Scores"),
-                    React.createElement("button", { onClick: () => setShowHands(true), style: { ...HEADER_BTN, flex: 1 } }, "Hands"),
-                    React.createElement("button", { onClick: () => setShowLast(true), style: { ...HEADER_BTN, flex: 1.3, padding: "0 6px" } }, "Last hand"),
-                    React.createElement("button", { onClick: () => setShowSettings(true), "aria-label": "Settings", style: { ...HEADER_BTN, padding: 0, width: 52, fontSize: 22 } }, "\u2699"))),
+                React.createElement("div", { style: { display: "flex", gap: 6 } },
+                    React.createElement("button", { onClick: () => setShowScores(true), style: HEADER_BTN }, "Scores"),
+                    React.createElement("button", { onClick: () => setShowHands(true), style: HEADER_BTN }, "Hands"),
+                    React.createElement("button", { onClick: () => setShowLast(true), style: HEADER_BTN }, "Last hand"),
+                    React.createElement("button", { "data-help": true, style: HEADER_BTN }, "Help"),
+                    React.createElement("button", { onClick: () => setShowSettings(true), "aria-label": "Settings", style: { ...HEADER_BTN, flex: "0 0 44px", padding: 0, fontSize: 22 } }, "\u2699"))),
             showScores && React.createElement(ScoresOverlay, { ...scoreProps, onClose: () => setShowScores(false) }),
             showHands && React.createElement(HandsOverlay, { onClose: () => setShowHands(false) }),
             showLast && React.createElement(LastHandOverlay, { showdown: state.lastShowdown, result: state.lastHandResult, onClose: () => setShowLast(false) }),
