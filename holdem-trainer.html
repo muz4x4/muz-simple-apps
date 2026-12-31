@@ -19,7 +19,21 @@
 <div id="root"></div>
 <div id="error-box"></div>
 <script>
+  // A script that never arrives gives no message of its own, only a blank page
+  var missing = false;
+  window.addEventListener('error', function(e) {
+    if (missing || !/(react|holdem-trainer)\.js$/.test(e.target && e.target.src)) return; // it plays without the others
+    missing = true;
+    var box = document.getElementById('error-box'), again = document.createElement('button');
+    box.style.display = 'block';
+    box.textContent = 'Hold\u2019em Trainer didn\u2019t load. Check the internet, then tap Open again.\n\n';
+    again.textContent = 'Open again';
+    again.style.cssText = 'min-height:48px;padding:0 24px;font:700 17px system-ui,sans-serif';
+    again.onclick = function() { location.reload(); };
+    box.appendChild(again);
+  }, true);
   window.onerror = function(msg, src, line, col, err) {
+    if (missing) return;
     var box = document.getElementById('error-box');
     box.style.display = 'block';
     box.textContent = 'ERROR: ' + msg + '\nLine: ' + line + ' Col: ' + col + (err && err.stack ? '\n\n' + err.stack : '');
