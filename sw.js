@@ -30,7 +30,8 @@ async function latestOrCopy(event, pathname) {
   const cache = await caches.open(CACHE), copy = await cache.match(pathname);
   if (!copy) return fetch(event.request);
   const latest = fetch(event.request).then(async response => {
-    if (response.ok) await cache.put(pathname, response.clone());
+    if (!response.ok) return copy; // the site is in trouble, and the copy still works
+    await cache.put(pathname, response.clone()).catch(() => {}); // no room to keep it, but it can still be shown
     return response;
   }).catch(() => copy);
   event.waitUntil(latest);

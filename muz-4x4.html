@@ -586,7 +586,7 @@
 
 <script type="module">
 import * as THREE from './vendor/three/three.module.min.js';
-const VERSION = '1.48.3';
+const VERSION = '1.48.4';
 const $ = id => document.getElementById(id);
 
 /* ---------- Showing that a tap is being worked on ---------- */
@@ -8135,9 +8135,11 @@ $('bkFile').onchange = async () => {
 };
 async function published() { const r = await fetch(location.pathname, { cache: 'reload', signal: AbortSignal.timeout?.(20000) }); if (!r.ok) throw 0; const m = /const VERSION = '([\d.]+)'/.exec(await r.text()); if (!m) throw 0; return m[1]; }
 let updBusy = false, updAt = 0;
+// The answer can take 20 seconds, and by then the driver may be out on the track: then it waits for the next tap
+const atMenu = () => mode === 'menu' && !$('menu').hidden;
 async function checkUpdate(tapped) {
   if (updBusy) return; updBusy = true; updAt = Date.now(); checking();
-  try { const v = await published(); if (newer(v, VERSION)) { if (tapped) { updLabel('Updating…'); location.reload(); return; } updLabel(`New version ${v} is out. Tap here to update from ${VERSION}`, true); } else { updLabel(); if (tapped) syncRows(newer(VERSION, v) ? `You have ${VERSION}, which is newer than the published ${v}. Nothing was changed.` : `You have the latest version, ${VERSION}.`); } }
+  try { const v = await published(); if (newer(v, VERSION)) { if (tapped && atMenu()) { updLabel('Updating…'); location.reload(); return; } updLabel(`New version ${v} is out. Tap here to update from ${VERSION}`, true); } else { updLabel(); if (tapped) syncRows(newer(VERSION, v) ? `You have ${VERSION}, which is newer than the published ${v}. Nothing was changed.` : `You have the latest version, ${VERSION}.`); } }
   catch (e) { updLabel(); if (tapped) syncRows(`Could not check for updates. You still have version ${VERSION} and it works as before.`); } updBusy = false;
 }
 click('updBtn', () => checkUpdate(true));
