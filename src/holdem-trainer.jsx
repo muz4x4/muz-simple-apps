@@ -191,7 +191,7 @@ function recommend(eq, potOdds) {
 /* =========================================================================
    4. GAME CONSTANTS & BOT AI
    ========================================================================= */
-const VERSION = "v54";
+const VERSION = "v55";
 const STARTING_STACK = 500;
 const SMALL_BLIND = 25;
 const BIG_BLIND = 50;
@@ -1553,7 +1553,7 @@ function PokerTrainer() {
   const threats = stage === "betting" ? boardThreats(board, you.hole) : [];
 
   return (
-    <div style={{ minHeight: "100vh", background: "radial-gradient(ellipse at center, #0f3d2e 0%, #0a2921 60%, #071a15 100%)", fontFamily: "Georgia, serif", color: "#f2e9d8", padding: "10px 8px" }}>
+    <div style={{ minHeight: "100dvh", background: "radial-gradient(ellipse at center, #0f3d2e 0%, #0a2921 60%, #071a15 100%)", fontFamily: "Georgia, serif", color: "#f2e9d8", padding: "10px 8px" }}>
       <div style={{ maxWidth: 640, margin: "0 auto", display: "flex", flexDirection: "column", gap: 10 }}>
 
         <header style={{ marginBottom: 4, borderBottom: `1px solid ${COLORS.border}`, paddingBottom: 10 }}>

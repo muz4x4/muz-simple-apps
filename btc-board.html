@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icons/btc-board.png">
 <link rel="apple-touch-icon" href="icons/btc-board.png">
 <meta name="apple-mobile-web-app-title" content="BTC Board">
@@ -14,7 +14,7 @@
   :root{ --bg:#000; --panel:#050505; --line:#1A1A1A; --ink:#FFD400; --ink-dim:#5A5A5A; --amber:#2DA6FF; --up:#39FF14; --down:#FF1E3C; }
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ height:100%; background:var(--bg); color:var(--ink); overflow:hidden; font-family:'Space Grotesk',sans-serif; }
-  #app{ height:100vh; width:100vw; padding: max(8px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)); display:flex; flex-direction:column; gap:8px; }
+  #app{ height:min(100vh, 100% + env(safe-area-inset-top)); width:100vw; padding: max(8px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)); display:flex; flex-direction:column; gap:8px; }
   header{ display:flex; justify-content:flex-end; align-items:center; flex-shrink:0; }
   .clock{ font-family:'Roboto Mono',monospace; font-size:14px; color:var(--ink-dim); display:flex; align-items:center; gap:16px; }
   .gear{ display:flex;align-items:center;justify-content:center; color:var(--ink-dim); cursor:pointer; font-size:34px; flex-shrink:0; padding:10px; }
@@ -134,7 +134,7 @@
 
   <footer>
     <span id="lastUpdated">Not yet updated</span>
-    <span id="buildStamp">build 2027-01-01-a</span>
+    <span id="buildStamp">build 2027-01-01-b</span>
   </footer>
 </div>
 

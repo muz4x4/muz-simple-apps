@@ -1,6 +1,17 @@
 // Lets every page here open with no internet: see sw.js.
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 
+// iOS 26 and later blurs the top edge of an app opened from the Home Screen, unless something solid is fixed
+// there. This strip is that. Cutting its colour to its text, which it has none of, makes it invisible.
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+  const strip = document.createElement('div');
+  strip.className = 'top-edge';
+  strip.setAttribute('aria-hidden', 'true');
+  strip.style.cssText = 'position:fixed;inset:0 0 auto;height:12px;z-index:2147483647;pointer-events:none;-webkit-background-clip:text;background-clip:text';
+  strip.style.backgroundColor = getComputedStyle(document.body).backgroundColor;
+  document.body.prepend(strip);
+}
+
 // Opens a dark box on top of the page, with a Close button that stays in sight. These pages have no web app
 // manifest, so a link opened from a Home Screen icon could leave no way back.
 function openBox(title) {

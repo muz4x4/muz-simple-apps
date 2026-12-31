@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#20303a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Muz Bass">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- print, so that a slow font service can't hold up the page -->
 <style>
@@ -20,7 +20,7 @@
    LAYOUT: brand band, show toggles, key | fretboard | scale, legend */
 :root{color-scheme:dark;--bg:#14181c;--panel:#1a2026;--card:#1f262d;--line:#323c45;--ink:#eef1f3;--mut:#97a3ad;--red:#c62828;--navy:#1f3a93;--navyL:#6f8fe0;--teal:#0097a7;--gold:#e8b04a;--slate:#20303a}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1c252c 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1c252c 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
 .brand{background:linear-gradient(135deg,#2a3e4a,var(--slate) 70%);border-bottom:2px solid var(--gold);padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px}
 .brand{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
 .brand{position:relative}.ver{position:absolute;top:max(2px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));font-size:10px;color:#c9d6de;opacity:.7;letter-spacing:.02em}
@@ -107,7 +107,7 @@ body.focus .stage{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
-<div class="brand"><span class="ver">v25</span>
+<div class="brand"><span class="ver">v26</span>
   <div><p class="logo"><b>Muz</b> Bass Trainer</p><p id="title"></p></div>
   <div class="hbtns"><button class="gear" id="focusBtn" aria-label="Focus: show the neck only" aria-pressed="false"></button><button class="gear" id="modesBtn" aria-label="The 7 modes reference"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z" fill="#e8b04a" stroke="none"/><text x="7.4" y="15.4" text-anchor="middle" font-size="9" font-weight="900" fill="#20303a" stroke="none" font-family="Arial Black,Arial,sans-serif">M</text><text x="16.4" y="15.4" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" stroke="none" font-family="Arial Black,Arial,sans-serif">7</text></svg></button><button class="gear" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </div>
