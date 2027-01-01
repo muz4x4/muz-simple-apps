@@ -589,7 +589,7 @@
 
 <script type="module">
 import * as THREE from './vendor/three/three.module.min.js';
-const VERSION = '1.49.0';
+const VERSION = '1.49.1';
 const $ = id => document.getElementById(id);
 
 /* ---------- Showing that a tap is being worked on ---------- */
@@ -2200,10 +2200,13 @@ function headlamp(sd, at, bowls, strip) {
   for (const [a, b, r] of bowls) { const p = at(a, b, .006), g = new THREE.LatheGeometry([[.001, 0], [r * .45, .002], [r * .8, .010], [r, .022]].map(q => new THREE.Vector2(...q)), 28); add('bowl', g, sd * p[0], p[1], p[2], Math.PI / 2); const l = new THREE.SphereGeometry(r * .52, 20, 12); l.scale(1, 1, .55); add('head', l, sd * p[0], p[1], p[2] + .008); }
   add('head', sheet(14, 1, (a, b) => { const p = at(lerp(strip[0], strip[1], a), lerp(strip[2], strip[3], b), .014); return [sd * p[0], p[1], p[2]]; })); PART = '';
 }
+// The back panel (the part called gate) reaches the corners, under the inner half of each tail light. So that half belongs to it: a panel that is bent or hanging open carries
+// its lights along, and can't swing out over them. f draws a patch from a0 to a1 across the light, and cut is where the back of the car ends.
+const onGate = (f, cut = .5) => (m, a0, a1, ...rest) => { const own = PART; if (a0 < cut) { PART = 'gate'; f(m, a0, Math.min(a1, cut), ...rest); } PART = own; if (a1 > cut) f(m, Math.max(a0, cut), a1, ...rest); };
 // A tail light wrapped round the corner: a dark red lens with lit bands and a clear band for reversing
 function tailLamp(sd, y0, y1, inner, round, clear) {
   const at = (a, b, o) => { const y = lerp(y0, y1, b), w = sideX(ZT + .02, y), c = clamp(a * 2 - 1, -1, 1); return c <= 0 ? [lerp(w + .004, w - inner, -c) , y, ZT - .020 - o] : [w + .006 + o, y, ZT - .015 + c * round]; };
-  const f = (m, a0, a1, b0, b1, o) => add(m, sheet(24, 4, (a, b) => { const p = at(lerp(a0, a1, a), lerp(b0, b1, b), o); return [sd * p[0], p[1], p[2]]; }));
+  const f = onGate((m, a0, a1, b0, b1, o) => add(m, sheet(24, 4, (a, b) => { const p = at(lerp(a0, a1, a), lerp(b0, b1, b), o); return [sd * p[0], p[1], p[2]]; })));
   PART = 'quarter' + sd; f('void', 0, 1, 0, 1, .003); PART = 'tail' + sd; f('clearTail', 0, 1, 0, 1, .006); f('tail', .04, .94, .74, .90, .010); f('tail', .04, .90, .12, .26, .010); f('head', .05, .47, clear[0], clear[1], .010); f('void', 0, 1, -.03, 0, .004); f('void', 0, 1, 1, 1.03, .004); PART = '';
 }
 function underneath() {
@@ -2336,8 +2339,8 @@ const corner = (u, y, o, h = y) => { const [rz] = SHAPES.sahara.round, w = sideX
 // The LandCruiser's tail light: half on the tailgate, half wrapped round the corner. Red over a clear strip, with a chrome line along the bottom
 function saharaTail(sd) {
   const at = corner;
-  const Y0 = .985, Y1 = 1.222, pos = (a, b) => [lerp(-.325 + .03 * (1 - b), .375 - .055 * b, a), lerp(Y0 + .012 * a, Y1 - .012 * a * a, b)], f = (m, a0, a1, b0, b1, o, nu = 30, nv = 6) => add(m, sheet(nu, nv, (a, b) => { const [u, y] = pos(lerp(a0, a1, a), lerp(b0, b1, b)), p = at(u, y, o); return [sd * p[0], p[1], p[2]]; }));
-  const seam = .325 / .70; PART = 'quarter' + sd; f('void', 0, 1, 0, 1, .002); PART = 'tail' + sd;
+  const Y0 = .985, Y1 = 1.222, pos = (a, b) => [lerp(-.325 + .03 * (1 - b), .375 - .055 * b, a), lerp(Y0 + .012 * a, Y1 - .012 * a * a, b)], seam = .325 / .70, f = onGate((m, a0, a1, b0, b1, o, nu = 30, nv = 6) => add(m, sheet(nu, nv, (a, b) => { const [u, y] = pos(lerp(a0, a1, a), lerp(b0, b1, b)), p = at(u, y, o); return [sd * p[0], p[1], p[2]]; })), seam);
+  PART = 'quarter' + sd; f('void', 0, 1, 0, 1, .002); PART = 'tail' + sd;
   for (const [a0, a1] of [[0, seam - .008], [seam + .008, 1]]) { f('clearTail', a0, a1, .30, 1, .016); f('milky', a0, a1, .06, .30, .012); f('cover', a0, a1, .06, .30, .016); f('tail', a0 + .02, a1 - .02, .84, .95, .019, 30, 2); f('tail', a0 + .02, a1 - .02, .36, .56, .019, 30, 2); }
   f('tail', .02, .07, .56, .86, .019, 3, 4); f('void', .16, seam - .03, .64, .74, .019, 12, 1); f('void', seam + .03, .86, .64, .74, .019, 14, 1); f('bright', 0, 1, -.05, .07, .020, 34, 2); PART = '';
 }
@@ -2732,7 +2735,9 @@ function bodyMazda2() {
     for (const [n, z] of [['doorF', d1 + .19], ['doorR', d2 + .20]]) as(n + sd, () => { const p = at(sz(z, .875), .875, .018); patch('under', sd, (a, b) => [sz(lerp(z + .075, z - .075, a), .875), lerp(.850, .900, b)], .003, 8, 4); add('paint', box(.022, .030, .19, .010), sd * p[0], p[1] + (n === 'doorR' ? .012 : 0), p[2]); });
     if (sd > 0) as('quarter1', () => stripe('under', sd, Array.from({ length: 13 }, (_, i) => { const t = i / 12 * 6.283, y = .885 + .065 * Math.sin(t); return [sz(-1.36 + .068 * Math.cos(t), y), y]; }), .005, .002, 48));
     wing2(sd, .905, 1.03, .60, .18, .118); as('mirror' + sd, () => add('amber', box(.09, .010, .012, .003), sd * .935, 1.03, .682));
-    const R = (a, b) => { const y = lerp(.775 + .105 * Math.pow(a, 1.6), .900 + .025 * a, b); return [lerp(sr(.43, y), sz(-1.50, y), a), y]; }; as('tail' + sd, () => { patch('void', sd, R, .008, 24, 7); patch('clearTail', sd, R, .014, 24, 7); const ring = (a0, r) => stripe('tail', sd, Array.from({ length: 11 }, (_, i) => { const t = i / 10 * 6.283; return R(a0 + r * Math.cos(t), .5 + .34 * Math.sin(t)); }), .010, .019, 36); ring(.44, .085); stripe('tail', sd, [R(.56, .20), R(.75, .26), R(.95, .42)], .012, .019, 14); patch('head', sd, (a, b) => R(lerp(.05, .19, a), lerp(.30, .66, b)), .018, 6, 4); });
+    const R = (a, b) => { const y = lerp(.775 + .105 * Math.pow(a, 1.6), .900 + .025 * a, b); return [lerp(sr(.43, y), sz(-1.50, y), a), y]; }; // the part inside the hatch's edge belongs to the hatch, as on the other cars
+    const cut = (sr(.555, .84) - sr(.43, .84)) / (sz(-1.50, .84) - sr(.43, .84)), half = (k0, k1) => { for (const [m, o] of [['void', .008], ['clearTail', .014]]) patch(m, sd, (a, b) => R(lerp(k0, k1, a), b), o, 14, 7); }; as('gate', () => { half(0, cut); patch('head', sd, (a, b) => R(lerp(.05, .19, a), lerp(.30, .66, b)), .018, 6, 4); });
+    as('tail' + sd, () => { half(cut, 1); const ring = (a0, r) => stripe('tail', sd, Array.from({ length: 11 }, (_, i) => { const t = i / 10 * 6.283; return R(a0 + r * Math.cos(t), .5 + .34 * Math.sin(t)); }), .010, .019, 36); ring(.44, .085); stripe('tail', sd, [R(.56, .20), R(.75, .26), R(.95, .42)], .012, .019, 14); });
     as('rear', () => { patch('tail', sd, (a, b) => { const y = lerp(.36, .385, b); return [lerp(sr(.66, y), sr(.52, y), a), y]; }, .008, 6, 2); }); as('gate', () => stripe('under', sd, [[1, .50], [sr(.38, .50), .505], [sr(.52, .56), .56], [sr(.55, .74), .74], [sr(.56, .97), .97]], .008, .002, 30));
     as('gate', () => patch('black', sd, (a, b) => { const y = lerp(.600, .735, b); return [lerp(sr(.27, y), 1, a), y]; }, .003, 8, 4));
   }
@@ -2811,7 +2816,7 @@ function bodyTroopy(o) {
       const face = (a, b, q) => { const k = .42; if (a < k) return [lerp(w - .105, w - .008, a / k) + q * .2, lerp(.862, 1.030, b), ZN + .010 + q - .045 * Math.pow(a / k, 3)]; const zz = lerp(ZN - .035, ZN - .165, (a - k) / (1 - k)), yy = lerp(.862, 1.030, b); return [sideX(zz, yy) + .006 + q, yy, zz]; }, f = (m, a0, a1, b0, b1, q, nu = 14, nv = 4) => add(m, sheet(nu, nv, (a, b) => { const p = face(lerp(a0, a1, a), lerp(b0, b1, b), q); return [sd * p[0], p[1], p[2]]; }));
       f('black', 0, 1, 0, 1, .002); PART = 'lamp' + sd; f('amber', .08, .94, .16, .84, .008); PART = ''; }
     // Tall slim tail lights: smoked housings with red and amber in them
-    { const Y0 = .615, Y1 = 1.045, at = (a, b, q) => { const y = lerp(Y0, Y1, b), w = sideX(ZT + .02, y), c = a * 2 - 1; return c <= 0 ? [lerp(w + .008, w - .105, -c), y, ZT - .030 - q] : [w + .010 + q, y, ZT - .024 + c * .075]; }, f = (m, a0, a1, b0, b1, q) => add(m, sheet(18, 4, (a, b) => { const p = at(lerp(a0, a1, a), lerp(b0, b1, b), q); return [sd * p[0], p[1], p[2]]; }));
+    { const Y0 = .615, Y1 = 1.045, at = (a, b, q) => { const y = lerp(Y0, Y1, b), w = sideX(ZT + .02, y), c = a * 2 - 1; return c <= 0 ? [lerp(w + .008, w - .105, -c), y, ZT - .030 - q] : [w + .010 + q, y, ZT - .024 + c * .075]; }, f = onGate((m, a0, a1, b0, b1, q) => add(m, sheet(18, 4, (a, b) => { const p = at(lerp(a0, a1, a), lerp(b0, b1, b), q); return [sd * p[0], p[1], p[2]]; })));
       PART = 'quarter' + sd; f('black', 0, 1, 0, 1, .004); PART = 'tail' + sd; f('clearTail', .05, .95, .30, .70, .010); f('tail', .08, .92, .52, .66, .014); f('tail', .08, .92, .34, .44, .014); f('milky', .06, .94, .06, .15, .010); f('amber', .06, .94, .17, .28, .010); PART = ''; }
     // Black hinges down the edge of each back door
     for (const y of [.70, 1.10]) add('black', box(.045, .085, .03, .008), sd * (sideX(ZT, y) - .125 - (y < 1 ? .02 : 0)), y, ZT - .040);
@@ -2915,7 +2920,7 @@ function patrolRear(o) {
   line([[split, .585], [split, 1.79]]); line([[.745, 1.79], [-.745, 1.79]]); for (const s of [1, -1]) line([[s * .745, 1.79], [s * .752, BELT], [s * .775, 1.05], [s * .775, .585]]);
   // Tail lights: a clear upper part for the indicator and reversing light, red below and along the top edge
   for (const sd of [1, -1]) {
-    const y0 = .735, y1 = 1.065, at = (a, b, of) => { const y = lerp(y0, y1, b), w = sideX(ZT + .02, y), c = a * 2 - 1; return c <= 0 ? [lerp(w + .004, w - .125, -c), y, ZT - .024 - of] : [w + .006 + of, y, ZT - .019 + c * .125]; }, f = (m, a0, a1, b0, b1, of) => add(m, sheet(24, 4, (a, b) => { const p = at(lerp(a0, a1, a), lerp(b0, b1, b), of); return [sd * p[0], p[1], p[2]]; }));
+    const y0 = .735, y1 = 1.065, at = (a, b, of) => { const y = lerp(y0, y1, b), w = sideX(ZT + .02, y), c = a * 2 - 1; return c <= 0 ? [lerp(w + .004, w - .125, -c), y, ZT - .024 - of] : [w + .006 + of, y, ZT - .019 + c * .125]; }, f = onGate((m, a0, a1, b0, b1, of) => add(m, sheet(24, 4, (a, b) => { const p = at(lerp(a0, a1, a), lerp(b0, b1, b), of); return [sd * p[0], p[1], p[2]]; })));
     PART = 'quarter' + sd; f('void', 0, 1, 0, 1, .003); PART = 'tail' + sd; f('clearTail', 0, 1, .01, .99, .006); f('tail', .03, .95, .03, .35, .010); f('shade', .03, .95, .385, .625, .010); f('shade', .03, .95, .655, .925, .010);
     for (let i = 1; i < 6; i++) f('head', .03, .95, .385 + i * .088 - .004, .385 + i * .088 + .004, .0115); f('head', .16, .36, .43, .58, .012); f('head', .14, .38, .71, .87, .012); f('cover', 0, 1, .01, .99, .015); PART = '';
   }
@@ -4066,7 +4071,7 @@ function crash(hit) {
   const both = (name, at) => { off(name + '1', at); off(name + '-1', at); }, tyre = (i, a, b) => { if (v >= a && tear(i, v >= b ? 2 : 1)) out.push('tyre tread'); }, loose = (name, at, deg) => { if (v >= at) hang(name, Math.min(deg, 5 + v * 1.5)); }, wheel = (i, at) => { if (v >= at && loseWheel(i)) out.push('wheel'); }, FL = sd > 0 ? 0 : 1, at = toW(hit.p[0], .1, hit.p[2]);
   // Nearly everything has a speed at which it lets go
   if (zone === 'front') { const edge = Math.abs(p[0]) > .25; off('lamp' + sd, edge ? 3 : 5); off('lamp' + -sd, 7); off('bar', 5); off('bonnet', 7); off('nose', 10); off('mirror' + sd, 9); off('wing' + sd, 9); off('screen', 11); off('snorkel', 12); off('wing' + -sd, 14); wheel(FL, edge ? 14 : 24); off('rack', 15); both('doorF', 17); both('glass', 18); off('canopy', 21); both('doorR', 26); off('gate', 28); off('mirror' + -sd, 20); both('step', 24); off('rear', 32); off('guard', 11); off('exhaust', 17); off('roof', 22); both('quarter', 24); off('tray', 27); tyre(FL, edge ? 7 : 12, edge ? 11 : 18); tyre(1 - FL, 15, 22); loose('bonnet', 3.5, 9); loose('doorF' + sd, 8, 32); loose('doorR' + sd, 12, 26); if (v > 20 && loseProp()) out.push(COMES_OFF.prop); }
-  else if (zone === 'back') { off('tail' + sd, 2); off('rear', 4); off('glassB', 4); off('gate', 6); off('tail' + -sd, 6); off('canopy', 9); both('glass', 11); wheel(FL + 2, 15); off('rack', 15); both('quarter', 7.5); off('exhaust', 5); both('doorR', 13); off('roof', 17); off('tray', 11); tyre(FL + 2, 7, 11); loose('gate', 2.5, 16); loose('doorR' + sd, 6, 30); }
+  else if (zone === 'back') { off('tail' + sd, 4.5); off('rear', 4); off('glassB', 4); off('gate', 6); off('tail' + -sd, 6); off('canopy', 9); both('glass', 11); wheel(FL + 2, 15); off('rack', 15); both('quarter', 7.5); off('exhaust', 5); both('doorR', 13); off('roof', 17); off('tray', 11); tyre(FL + 2, 7, 11); loose('gate', 2.5, 16); loose('doorR' + sd, 6, 30); }
   else if (zone === 'under') { const u = v + Math.min(3, (w.knocks = (w.knocks || 0) + v * .25)); const o2 = (name, at) => { if (u >= at && comeOff(name, k)) out.push(partName(name)); }; o2('guard', 2.6); o2('exhaust', 3.2); o2('tray', 4.2); if (u > 5.2 && loseProp()) out.push(COMES_OFF.prop); if (Math.abs(p[2]) > .8) tyre(FL + (p[2] > 0 ? 0 : 2), 4, 7); }
   else if (zone === 'roof' && hit.tree && p[2] > .8) { off('lamp' + sd, 3.5); off('bonnet', 4.5); off('screen', 4); off('wing' + sd, 5); off('snorkel', 5); off('nose', 7.5); loose('bonnet', 2.5, 14); }
   else if (zone === 'roof') { off('mirror' + sd, 1.6); off('snorkel', 2); off('rack', 2.5); off('glass' + sd, 3); off('screen', 3.5); off('canopy', 4); off('glass' + -sd, 5); off('doorF' + sd, 6.5); off('bonnet', 8); off('roof', 3.6); off('doorR' + sd, 5.5); off('quarter' + sd, 8); off('gate', 9); loose('doorF' + sd, 3, 28); loose('doorR' + sd, 3, 34); }
@@ -6779,7 +6784,7 @@ const botRide = o => o.r - o.rest + o.cg[1], botFar = o => o.b.laps * LP + o.b.z
 function botBend(z, far) { let k = 0; for (let q = 0; q <= far; q += 5) { const a = z + q, s1 = (pathX(a + 4) - pathX(a)) / 4, s2 = (pathX(a + 8) - pathX(a + 4)) / 4; k = Math.max(k, Math.abs(s2 - s1) / 4 / (1 + s1 * s1) ** 1.5); } return k; }
 const botHit = (o, h) => raceHurt(o, h);
 // Damage to a computer car. p and n are in its own space, from its middle; v is the speed of the hit.
-const BREAK = { roof: [['mirror', 1.6], ['rack', 2.5], ['glass', 3], ['screen', 3.5], ['roof', 3.6], ['canopy', 4], ['doorR', 5.5], ['doorF', 6.5], ['bonnet', 8]], front: [['lamp', 3], ['bar', 5], ['bonnet', 7], ['mirror', 9], ['wing', 9], ['nose', 10], ['screen', 11], ['rack', 15], ['doorF', 17]], back: [['tail', 2], ['rear', 4], ['glassB', 4], ['gate', 6], ['quarter', 7.5], ['canopy', 9], ['roof', 17]], side: [['mirror', 1.6], ['step', 3.5], ['glass', 3.5], ['doorR', 4.5], ['doorF', 6], ['wing', 8], ['quarter', 9], ['roof', 13], ['rack', 12]] };
+const BREAK = { roof: [['mirror', 1.6], ['rack', 2.5], ['glass', 3], ['screen', 3.5], ['roof', 3.6], ['canopy', 4], ['doorR', 5.5], ['doorF', 6.5], ['bonnet', 8]], front: [['lamp', 3], ['bar', 5], ['bonnet', 7], ['mirror', 9], ['wing', 9], ['nose', 10], ['screen', 11], ['rack', 15], ['doorF', 17]], back: [['tail', 4.5], ['rear', 4], ['glassB', 4], ['gate', 6], ['quarter', 7.5], ['canopy', 9], ['roof', 17]], side: [['mirror', 1.6], ['step', 3.5], ['glass', 3.5], ['doorR', 4.5], ['doorF', 6], ['wing', 8], ['quarter', 9], ['roof', 13], ['rack', 12]] };
 function botCrash(o, p, n, v) {
   if (o.traf) return trafCrash(o, p, n, v);
   const b = o.b; if (v < 1.2 || b.hitT > 0 || b.blown) return; b.hitT = .4; if (o.bike && v > (Math.abs(n[0]) > .5 ? 3 : 5.2)) botFall(o, v); const hard = o.bike ? .4 : 1; v = v * (1 + .5 * Math.min(1, b.wear / FIRE)) + 1.8 * clamp(1 - v / 15, 0, 1); const sd = p[0] >= 0 ? 1 : -1, zone = n[1] < -.5 ? 'roof' : n[2] < -.5 ? 'front' : n[2] > .5 ? 'back' : 'side', key = zone === 'side' ? zone + sd : zone, had = b.zone[key] || 0, d = Math.min(clamp((v - .8) * (zone === 'side' || zone === 'roof' ? .085 : .062), .03, .9), (zone === 'side' || zone === 'roof' ? .64 : .9) - had); b.zone[key] = had + Math.max(0, d); b.wear += .02 + Math.max(Math.max(0, d), clamp((v - .8) * .05, 0, .32)) * hard;
