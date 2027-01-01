@@ -220,6 +220,7 @@
   .row input[type=text]{font:700 17px/1 ui-monospace,Menlo,monospace;width:170px;height:38px;padding:0 10px;background:#0b0b0b;color:#fff;border:1px solid #777;border-radius:6px;-webkit-user-select:text;user-select:text}
   .row output{width:78px;text-align:right;font-weight:700}
   .go{height:52px;padding:0 24px;border-radius:12px;background:var(--amber);color:#221700;font-weight:800;font-size:18px}
+  #quickBtn{display:block;width:100%;height:auto;min-height:60px;margin-top:14px;padding:9px 18px;text-align:left}#quickBtn span{display:block;font-size:14px;font-weight:600;margin-top:2px}
   #cars{margin:0 0 12px}.pick{height:44px;padding:0 8px;font-size:14px;border:3px solid transparent}.pick.on{border-color:#fff}
   .xfrow{grid-column:1/-1;display:grid;gap:6px}.xfrow .sw{font-size:14px}
   .alt{height:52px;padding:0 18px;border-radius:12px;background:#33383a;font-weight:700}
@@ -348,6 +349,7 @@
 
 <div id="menu" class="sheet"><div class="inner">
   <div class="head"><h1>Muz 4x4</h1><button id="updBtn">Checking version…</button></div>
+  <button class="go" id="quickBtn">Quick race<span>4WD test track, Hard, against three 4WDs and a motorbike</span></button>
   <p class="sub" id="intro"></p>
   <div class="grid cars" id="cars"></div>
   <div class="grid four" id="terrains"></div>
@@ -490,6 +492,7 @@
   </ul>
   <h3>Racing</h3>
   <ul>
+    <li>Quick race, at the top of the main menu: one tap starts a race on the 4WD test track, set to Hard, in Arcade Easy mode with the vehicle you last chose. You race three 4WDs and a motorbike. If the first four racers you picked under Race the computer are three 4WDs and a bike, it uses those. Computer drivers, arcade level and track shape stay as you last set them. Your own track comes back when you leave the race.</li>
     <li>Race the computer: one to seven computer racers, with Easy, Medium or Hard drivers. Pick each one's vehicle and colour, or leave either on Any. If an older device stutters, race fewer. No race server or internet needed. You pick up to six terrains, in any order, and the race runs through them all on every lap. You also pick the laps and arcade level, as in a race with friends. Damage stays until the race is over: broken scenery, wrecked traffic, lost parts and rubble are all still there next lap. Pausing stops the race for everyone. When you finish, any car still going is given the time it was heading for. The computer cars steer around you and each other when there is room.</li>
     <li>Race friends: one person starts a race. The others point a phone camera at the QR code on the screen, or open the shared link. The map in the top right shows everyone in their own colour, with an orange ring around you. Up to six can join, each with their own car and colour. It needs the internet, and a free race server that its owner sets up once. Race friends lists the servers you have been invited to, by name, and whether each one is on. Tap Join on one that is on. The owner can turn theirs on and off there, text invites and make a new race code. A new code takes the server off everyone else's list until they get a new invite. A server turns itself off after an hour with nobody connected. The owner, or the first person there, picks the track, starts, restarts and runs as many races as you like. A race lasts about four minutes, ends half a minute after the winner is home, and then shows every place. If you are stuck in a race, tap Stuck? Reset. If your phone drops out, open Race friends again to get your place back.</li>
   </ul>
@@ -586,7 +589,7 @@
 
 <script type="module">
 import * as THREE from './vendor/three/three.module.min.js';
-const VERSION = '1.48.5';
+const VERSION = '1.49.0';
 const $ = id => document.getElementById(id);
 
 /* ---------- Showing that a tap is being worked on ---------- */
@@ -6641,10 +6644,10 @@ function raceSetup() {
   // Ending a race that others are still running takes a second tap
   const sure = (id, ask, go) => click(id, () => { const b = $(id); if (!RACE.room) return; if (RACE.on && !raceDone() && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = RACE.local ? ask.replace(' for everyone', '') : ask; setTimeout(() => { delete b.dataset.sure; raceUI(); }, 3000); return; } delete b.dataset.sure; go(); });
   sure('rcGoBtn', 'Restart for everyone?', () => raceSet({ st: 'race', id: (RACE.room.id | 0) + 1, at: rnow() + 6000, laps: RACE.room.laps })); sure('rcTrackBtn', 'End this race for everyone?', () => raceSet({ st: 'lobby', laps: RACE.room.laps }));
-  $('rcShape').replaceChildren(...Object.entries(SHAPE).map(([value, textContent]) => Object.assign(document.createElement('option'), { value, textContent }))); $('rcShape').onchange = e => raceSet({ shape: e.target.value }); for (const k of PARTS) { const b = document.createElement('button'); b.className = 'ter'; b.style.background = TERRAINS[k].chip; b.dataset.k = k; b.onclick = () => { const a = RACE.room?.parts; if (!a || !isHost() || RACE.on) return; const parts = !a.includes(k) ? [...a, k] : a.length > 1 ? a.filter(q => q !== k) : a; if (parts === a || parts.length > MAX_PARTS) return; if (keepS) { keepS.parts = [...parts]; keepS.level = okLevel(keepS.level, parts); $('joinOn').checked = parts.length > 1; save(); } raceSet({ parts }); }; $('rcParts').append(b); } $('rcLevel').onchange = e => raceSet({ level: +e.target.value, laps: RACE.room.laps }); $('rcLaps').onchange = e => raceSet({ laps: +e.target.value }); wildList('rcWild'); $('rcWild').onchange = e => raceSet({ wild: +e.target.value }); $('rcCrazy').onchange = e => raceSet({ crazy: e.target.checked }); click('trkBtn', raceUnstick); click('botBtn', () => { RACE.msg = ''; botJoin(); open('race'); raceUI(); });
-  $('rcSkill').replaceChildren(...Object.entries(DRIVERS).map(([value, d]) => Object.assign(document.createElement('option'), { value, textContent: d.name }))); $('rcSkill').onchange = e => { S.skill = okDriver(e.target.value); save(); }; $('rcFoes').replaceChildren(...BOTNAMES.map((name, i) => { const row = document.createElement('div'), dot = document.createElement('i'), pick = (what, L, done) => { const e = document.createElement('select'); e.setAttribute('aria-label', `${name}'s ${what}`); for (const [value, textContent] of L) e.append(Object.assign(document.createElement('option'), { value, textContent })); e.onchange = () => { done(e.value); save(); botSeats(); raceUI(); }; return e; };
+  $('rcShape').replaceChildren(...Object.entries(SHAPE).map(([value, textContent]) => Object.assign(document.createElement('option'), { value, textContent }))); $('rcShape').onchange = e => raceSet({ shape: e.target.value }); for (const k of PARTS) { const b = document.createElement('button'); b.className = 'ter'; b.style.background = TERRAINS[k].chip; b.dataset.k = k; b.onclick = () => { const a = RACE.room?.parts; if (!a || !isHost() || RACE.on) return; const parts = !a.includes(k) ? [...a, k] : a.length > 1 ? a.filter(q => q !== k) : a; if (parts === a || parts.length > MAX_PARTS) return; if (keepS) { keepS.parts = [...parts]; keepS.level = okLevel(keepS.level, parts); $('joinOn').checked = parts.length > 1; save(); } raceSet({ parts }); }; $('rcParts').append(b); } $('rcLevel').onchange = e => raceSet({ level: +e.target.value, laps: RACE.room.laps }); $('rcLaps').onchange = e => raceSet({ laps: +e.target.value }); wildList('rcWild'); $('rcWild').onchange = e => raceSet({ wild: +e.target.value }); $('rcCrazy').onchange = e => raceSet({ crazy: e.target.checked }); click('trkBtn', raceUnstick); click('quickBtn', quickRace); click('botBtn', () => { RACE.msg = ''; botJoin(); open('race'); raceUI(); });
+  $('rcSkill').replaceChildren(...Object.entries(DRIVERS).map(([value, d]) => Object.assign(document.createElement('option'), { value, textContent: d.name }))); $('rcSkill').onchange = e => { S.skill = okDriver(e.target.value); save(); }; $('rcFoes').replaceChildren(...BOTNAMES.map((name, i) => { const row = document.createElement('div'), dot = document.createElement('i'), pick = (what, L, done) => { const e = document.createElement('select'); e.setAttribute('aria-label', `${name}'s ${what}`); for (const [value, textContent] of L) e.append(Object.assign(document.createElement('option'), { value, textContent })); e.onchange = () => { ownFoes(); done(e.value); save(); botSeats(); raceUI(); }; return e; };
     row.append(dot, pick('vehicle', [['', 'Any vehicle'], ...Object.entries(CARS).map(([k, c]) => [k, c.name])], v => { S.foes = BOTNAMES.map((_, j) => j === i ? v : foeCar(j)); }), pick('colour', [[-1, 'Any colour'], ...PAINTS.map(([n], c) => [c, n])], v => { S.foeCols = BOTNAMES.map((_, j) => j === i ? +v : foeCol(j) === +v ? -1 : foeCol(j)); })); return row; }));
-  $('rcBots').onchange = e => { S.bots = clamp(+e.target.value, 1, BOTNAMES.length); save(); botSeats(); raceUI(); }; click('lookBtn', lookRound); click('rebBtn', startRebuild); click('freeBtn', parkFree);
+  $('rcBots').onchange = e => { ownFoes(); S.bots = clamp(+e.target.value, 1, BOTNAMES.length); save(); botSeats(); raceUI(); }; click('lookBtn', lookRound); click('rebBtn', startRebuild); click('freeBtn', parkFree);
   addEventListener('hashchange', raceLink); raceLink();
 }
 
@@ -6731,10 +6734,23 @@ function srvSetup() {
 // The same race as with friends, with no server: computer drivers stand in for the other phones and fill in the same numbers a phone would send.
 const BOTNAMES = ['Dusty', 'Bluey', 'Mack', 'Banjo', 'Matilda', 'Snowy', 'Roo'];   // one for each computer racer, so this is also the most there can be
 // Start a race against the computer: the lobby opens straight away, with no code to share
-function botJoin() {
-  keepMine();
+function botJoin(quick) {
+  keepMine(); if (quick) { Object.assign(keepS, { bots: S.bots, foes: S.foes }); S.foes = quickFoes(); S.bots = QUICKRACE.bots; }
   askTilt(); initSound(); stayAwake(); me.code = ''; me.race = 0; saveMe(); Object.assign(RACE, { local: true, joined: true, n: 0, host: 0, off: 0, hold: 0, msg: '' }); RACE.who.clear(); botSeats();
-  S.trailer = false; S.damage = true; S.coach = false; if (S.gfx > 1) { S.gfx = 1; quality(); } raceCars(); raceMe(); raceSet({ id: 1, st: 'lobby', parts: [...keepS.parts], shape: keepS.shape, level: raceLevel(keepS.level, keepS.parts), wild: keepS.wild, crazy: true, at: 0 }, true); $('race').scrollTop = 0;
+  S.trailer = false; S.damage = true; S.coach = false; if (S.gfx > 1) { S.gfx = 1; quality(); } raceCars(); raceMe(); raceSet({ id: 1, st: 'lobby', parts: quick ? [...QUICKRACE.parts] : [...keepS.parts], shape: keepS.shape, level: quick ? QUICKRACE.level : raceLevel(keepS.level, keepS.parts), wild: keepS.wild, crazy: true, at: 0 }, true); $('race').scrollTop = 0;
+}
+// Quick race, the first button on the menu: one tap to the start line. Your own track and racers come back when you leave it
+const QUICKRACE = { parts: ['park'], level: 3, bots: 4 };
+// Three 4WDs, not yours while there are enough others, and the trail bike. If the racers you picked yourself are already three 4WDs and a bike, it uses those
+function quickFoes() {
+  const mine = BOTNAMES.map((_, i) => foeCar(i)), four = mine.slice(0, QUICKRACE.bots), is4 = m => !!m && !CARS[m].bike && !CARS[m].road; if (four.filter(is4).length === 3 && four.some(m => m && CARS[m].bike)) return mine;
+  const L = Object.keys(CARS).filter(m => is4(m) && m !== S.model); return [0, 1, 2].map(i => L[(RACE.mix + i) % L.length]).concat('adv');
+}
+// Racers changed by hand in the lobby are your own choice from then on, after a quick race too
+const ownFoes = () => { if (keepS) { delete keepS.bots; delete keepS.foes; } };
+function quickRace() {
+  RACE.msg = ''; fillScreen(); botJoin(true); clearTimeout(roomT);   // the track is built here, so that the countdown starts only once it is ready
+  work('Building the track…', () => { newCar(); loadTrack(true); RACE.fresh = true; }).then(() => { if (!RACE.joined || RACE.on) return; if (document.hidden) { open('race'); return raceUI(); } raceSet({ st: 'race', id: 2, at: rnow() + 6000, laps: RACE.room.laps }); });
 }
 // What you picked for each seat: a car, or '' for any, and a colour number, or -1 for any
 const foeCar = i => Array.isArray(S.foes) && Object.hasOwn(CARS, S.foes[i] || '') ? S.foes[i] : '', foeCol = i => Array.isArray(S.foeCols) && Number.isInteger(S.foeCols[i]) && PAINTS[S.foeCols[i]] ? S.foeCols[i] : -1;
